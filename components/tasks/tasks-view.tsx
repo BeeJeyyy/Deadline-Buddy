@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { toggleTaskCompleted } from "@/app/dashboard/actions";
+import { SubmitReviewDialog } from "@/components/reviews/submit-review-dialog";
 import { SegmentedControl } from "@/components/shared/segmented-control";
 import { useNow } from "@/hooks/use-now";
 import {
@@ -14,6 +15,7 @@ import {
   getTaskSections,
   type TasksTab,
 } from "@/lib/my-tasks";
+import type { TaskSubmission } from "@/lib/reviews";
 import type { Group, Task } from "@/types";
 import { GroupBreakdown } from "./group-breakdown";
 import { TaskList } from "./tasks-list";
@@ -22,8 +24,8 @@ import { TasksToolbar } from "./tasks-toolbar";
 
 interface TasksViewProps {
   groups: Group[];
-  /** Only tasks assigned to the signed-in user. */
   initialTasks: Task[];
+  submissions: Record<string, TaskSubmission>;
   nowIso: string;
 }
 
@@ -33,17 +35,17 @@ const EMPTY_MESSAGES: Record<TasksTab, string> = {
   completed: "Tasks you finish will show up here.",
 };
 
-export function TasksView({ groups, initialTasks, nowIso }: TasksViewProps) {
+export function TasksView({ groups, initialTasks, submissions, nowIso }: TasksViewProps) {
   const now = useNow(nowIso);
   const [tasks, setTasks] = useState(initialTasks);
   const [tab, setTab] = useState<TasksTab>("open");
   const [query, setQuery] = useState("");
   const [groupId, setGroupId] = useState("");
+  const [reviewTask, setReviewTask] = useState<Task | null>(null);
   const [, startTransition] = useTransition();
 
   const groupsById = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
 
-  // Summary and "By group" always cover everything; the tabs follow the search and group filter.
   const summary = useMemo(() => getMySummary(tasks, now), [tasks, now]);
   const breakdown = useMemo(() => getGroupBreakdown(tasks, groups, now), [tasks, groups, now]);
 
@@ -62,7 +64,6 @@ export function TasksView({ groups, initialTasks, nowIso }: TasksViewProps) {
 
   const isFiltering = query.trim() !== "" || groupId !== "";
 
-  // Instant update, saved in the background; the exact previous task is restored if saving fails.
   const toggleTask = (id: string) => {
     const previous = tasks.find((t) => t.id === id);
     if (!previous) return;
@@ -104,11 +105,20 @@ export function TasksView({ groups, initialTasks, nowIso }: TasksViewProps) {
             now={now}
             emptyMessage={isFiltering ? "No tasks match your search or group filter." : EMPTY_MESSAGES[tab]}
             onToggle={toggleTask}
+            submissions={submissions}
+            onSubmitForReview={setReviewTask}
           />
         </section>
 
         <GroupBreakdown items={breakdown} />
       </div>
+
+      <SubmitReviewDialog
+        key={reviewTask?.id ?? "none"}
+        task={reviewTask}
+        existing={reviewTask ? submissions[reviewTask.id] : undefined}
+        onClose={() => setReviewTask(null)}
+      />
     </div>
   );
 }

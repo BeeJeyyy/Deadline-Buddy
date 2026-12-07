@@ -6,10 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export type ResetInviteResult = { ok: true; inviteCode: string } | { ok: false; error: string };
 
-/**
- * Gives the group a new invite code, so the old link stops working. Only the group owner may do this;
- * the database function checks it, so it can't be skipped.
- */
 export async function resetInviteCode(groupId: string): Promise<ResetInviteResult> {
   const supabase = await createClient();
   const {

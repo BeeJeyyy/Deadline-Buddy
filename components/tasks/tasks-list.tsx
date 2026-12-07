@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import type { TaskSection } from "@/lib/my-tasks";
-import type { Group } from "@/types";
+import type { TaskSubmission } from "@/lib/reviews";
+import type { Group, Task } from "@/types";
 import { TaskRow } from "./tasks-row";
 
 interface TaskListProps {
@@ -9,9 +10,11 @@ interface TaskListProps {
   now: Date;
   emptyMessage: string;
   onToggle: (taskId: string) => void;
+  submissions: Record<string, TaskSubmission>;
+  onSubmitForReview: (task: Task) => void;
 }
 
-export function TaskList({ sections, groupsById, now, emptyMessage, onToggle }: TaskListProps) {
+export function TaskList({ sections, groupsById, now, emptyMessage, onToggle, submissions, onSubmitForReview }: TaskListProps) {
   const visible = sections.filter((section) => section.tasks.length > 0);
 
   if (visible.length === 0) {
@@ -39,6 +42,8 @@ export function TaskList({ sections, groupsById, now, emptyMessage, onToggle }: 
                 group={groupsById.get(task.groupId)}
                 now={now}
                 onToggle={onToggle}
+                submission={submissions[task.id]}
+                onSubmitForReview={onSubmitForReview}
               />
             ))}
           </Card>

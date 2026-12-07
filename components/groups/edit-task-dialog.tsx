@@ -20,19 +20,13 @@ import { TASK_PRIORITIES } from "@/lib/group";
 import type { Task, TaskPriority, User } from "@/types";
 
 interface EditTaskDialogProps {
-  /** The task being edited; the dialog is open while this is set. */
   task: Task | null;
   members: User[];
   currentUserId: string;
   onClose: () => void;
-  /** Called after the server saved, so the page can show the new values. */
   onSaved: (taskId: string, changes: Pick<Task, "title" | "assigneeId" | "priority" | "dueDate">) => void;
 }
 
-/**
- * Owner-only form for changing a task's title, assignee, priority and due date.
- * Mount it with `key={task?.id}` so the fields start from the task each time it opens.
- */
 export function EditTaskDialog({ task, members, currentUserId, onClose, onSaved }: EditTaskDialogProps) {
   const [title, setTitle] = useState(task?.title ?? "");
   const [assigneeId, setAssigneeId] = useState(task?.assigneeId ?? "");

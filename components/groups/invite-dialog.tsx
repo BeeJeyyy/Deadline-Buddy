@@ -20,12 +20,10 @@ interface InviteDialogProps {
   onOpenChange: (open: boolean) => void;
   groupId: string;
   inviteCode: string;
-  /** Only the group admin (owner) can reset the link. */
   isAdmin: boolean;
 }
 
 export function InviteDialog({ open, onOpenChange, groupId, inviteCode, isAdmin }: InviteDialogProps) {
-  // Starts from the saved code and switches to the new one the moment a reset succeeds.
   const [code, setCode] = useState(inviteCode);
   const [confirming, setConfirming] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -35,7 +33,6 @@ export function InviteDialog({ open, onOpenChange, groupId, inviteCode, isAdmin 
     if (!open) setConfirming(false);
   }, [open]);
 
-  // Only read inside the dialog, which renders on the client after it opens.
   const link = typeof window === "undefined" ? "" : `${window.location.origin}/join/${code}`;
 
   const copy = async () => {

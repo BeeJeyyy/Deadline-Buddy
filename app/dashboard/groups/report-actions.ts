@@ -13,7 +13,6 @@ interface Profile {
 const displayName = (profile: Profile | null | undefined) =>
   profile?.full_name?.trim() || profile?.email?.split("@")[0] || "Member";
 
-/** Loads fresh data for the group report. Row level security means only members can read a group. */
 export async function getGroupReportData(groupId: string): Promise<ReportResult> {
   const supabase = await createClient();
   const {
@@ -40,7 +39,6 @@ export async function getGroupReportData(groupId: string): Promise<ReportResult>
   if (taskRes.error) return { ok: false, error: `Couldn’t load the tasks: ${taskRes.error.message}` };
 
   const members = (memberRes.data ?? []).map((row) => {
-    // The embedded profile comes back as an object (or a one-item array, depending on the client version).
     const profile = (Array.isArray(row.profiles) ? row.profiles[0] : row.profiles) as Profile | null;
     return { id: row.user_id as string, name: displayName(profile) };
   });

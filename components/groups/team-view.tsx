@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Plus } from "lucide-react";
+import { Megaphone, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { deleteGroup, removeMember } from "@/app/dashboard/groups/actions";
@@ -10,6 +10,7 @@ import { getMemberProgress } from "@/lib/group";
 import type { Task, User } from "@/types";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { MemberCard } from "./member-card";
+import { RemindDialog } from "@/components/reviews/remind-dialog";
 
 interface TeamViewProps {
   groupId: string;
@@ -32,11 +33,11 @@ export function TeamView({
 }: TeamViewProps) {
   const [memberToRemove, setMemberToRemove] = useState<User | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [remindMember, setRemindMember] = useState<User | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const isOwner = currentUserId === ownerId;
 
-  // You first, then everyone else alphabetically.
   const sortedMembers = useMemo(
     () =>
       [...members].sort((a, b) =>
@@ -75,18 +76,28 @@ export function TeamView({
           {members.length} {members.length === 1 ? "member" : "members"}
         </h2>
 
-        {/* One card per row on phones, two on tablets, three once there is room (xl). */}
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {sortedMembers.map((member) => (
-            <MemberCard
-              key={member.id}
-              member={member}
-              progress={getMemberProgress(tasks, member.id)}
-              isYou={member.id === currentUserId}
-              isOwner={member.id === ownerId}
-              onRemove={isOwner && member.id !== currentUserId ? () => setMemberToRemove(member) : undefined}
-            />
-          ))}
+          {sortedMembers.map((member) => {
+            const openTasks = tasks.filter((t) => t.assigneeId === member.id && !t.completed);
+            const canRemind = isOwner && member.id !== currentUserId && openTasks.length > 0;
+
+            return (
+              <div key={member.id} className="flex flex-col gap-2">
+                <MemberCard
+                  member={member}
+                  progress={getMemberProgress(tasks, member.id)}
+                  isYou={member.id === currentUserId}
+                  isOwner={member.id === ownerId}
+                  onRemove={isOwner && member.id !== currentUserId ? () => setMemberToRemove(member) : undefined}
+                />
+                {canRemind && (
+                  <Button variant="outline" className="h-10 rounded-xl" onClick={() => setRemindMember(member)}>
+                    <Megaphone /> Remind {member.name.split(" ")[0]} · {openTasks.length} open
+                  </Button>
+                )}
+              </div>
+            );
+          })}
 
           <button
             type="button"
@@ -120,6 +131,14 @@ export function TeamView({
           </Button>
         </section>
       )}
+
+      <RemindDialog
+        key={remindMember?.id ?? "none"}
+        member={remindMember}
+        tasks={remindMember ? tasks.filter((t) => t.assigneeId === remindMember.id && !t.completed) : []}
+        groupId={groupId}
+        onClose={() => setRemindMember(null)}
+      />
 
       <ConfirmDialog
         open={memberToRemove !== null}

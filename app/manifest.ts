@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 
-/** Lets people install Deadline Buddy on their home screen (needed for notifications on iPhone). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Deadline Buddy",

@@ -24,7 +24,6 @@ function CardSkeleton({ rows, tall }: { rows: number; tall?: boolean }) {
   );
 }
 
-/** Shown while Settings loads. The title is real; the cards are placeholders. */
 export default function SettingsLoading() {
   return (
     <div role="status" aria-busy="true">

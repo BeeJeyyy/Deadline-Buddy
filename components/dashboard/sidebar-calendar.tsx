@@ -12,13 +12,10 @@ import { cn } from "@/lib/utils";
 import type { Group, Task, WeekStart } from "@/types";
 
 interface SidebarCalendarProps {
-  /** Tasks assigned to the signed-in user (open and done). */
   tasks: Task[];
   groups: Group[];
   nowIso: string;
-  /** 0 = weeks start on Sunday (default), 1 = Monday. */
   weekStartsOn?: WeekStart;
-  /** Called when a deadline link is tapped (the sidebar uses it to close its mobile drawer). */
   onNavigate?: () => void;
 }
 
@@ -32,7 +29,6 @@ const longDayFormat = new Intl.DateTimeFormat("en-US", { weekday: "long", month:
 const shortDayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
 const pad = (n: number) => String(n).padStart(2, "0");
-/** Local-date key like "2026-11-17", the same shape as task.dueDate. */
 const toKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const fromKey = (key: string) => new Date(`${key}T00:00:00`);
 
@@ -41,7 +37,6 @@ function daysFromToday(key: string, now: Date) {
   return Math.round((fromKey(key).getTime() - today) / DAY_MS);
 }
 
-/** "Today", "Tomorrow", "in 3 days", or the date for anything further out. */
 function relativeLabel(task: Task, now: Date) {
   if (!task.dueDate) return "No deadline";
   const diff = daysFromToday(task.dueDate, now);
@@ -53,7 +48,6 @@ function relativeLabel(task: Task, now: Date) {
 
 type DueKind = { label: string; className: string };
 
-/** What kind of deadline a task is, as a short coloured label (used in the hover card). */
 function getDueKind(task: Task, now: Date): DueKind {
   if (task.completed) return { label: "Done", className: "bg-muted text-muted-foreground" };
 
@@ -67,16 +61,11 @@ function getDueKind(task: Task, now: Date): DueKind {
   return { label: "Upcoming", className: "border text-muted-foreground" };
 }
 
-/** Overdue first, then open tasks, then finished ones. */
 const byUrgency = (now: Date) => (a: Task, b: Task) => {
   const rank = (t: Task) => (t.completed ? 2 : getTaskStatus(t, now) === "overdue" ? 0 : 1);
   return rank(a) - rank(b);
 };
 
-/**
- * A compact month calendar for the sidebar. Days with your open deadlines are filled in,
- * late ones are tinted red, and clicking a day lists what is due. Underneath: your next deadlines.
- */
 export function SidebarCalendar({ tasks, groups, nowIso, weekStartsOn = 0, onNavigate }: SidebarCalendarProps) {
   const now = useNow(nowIso);
   const [monthOffset, setMonthOffset] = useState(0);
@@ -104,7 +93,6 @@ export function SidebarCalendar({ tasks, groups, nowIso, weekStartsOn = 0, onNav
   );
 
   const month = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
-  // Always 6 weeks, so the calendar doesn't change height from month to month.
   const leadingDays = (month.getDay() - weekStartsOn + 7) % 7;
   const gridStart = new Date(month.getFullYear(), month.getMonth(), 1 - leadingDays);
   const weekdays = weekStartsOn === 1 ? WEEKDAYS_MONDAY_FIRST : WEEKDAYS_SUNDAY_FIRST;
@@ -286,10 +274,6 @@ export function SidebarCalendar({ tasks, groups, nowIso, weekStartsOn = 0, onNav
 const HOVER_CARD_WIDTH = 232;
 const HOVER_CARD_TASKS = 5;
 
-/**
- * Shows what is due on a day while you hover (or keyboard-focus) it. It is drawn in a portal with
- * fixed positioning so the sidebar's edges can't clip it.
- */
 function DayHoverCard({
   rect,
   dateKey,
@@ -304,7 +288,6 @@ function DayHoverCard({
   now: Date;
 }) {
   const left = Math.min(Math.max(rect.left + rect.width / 2 - HOVER_CARD_WIDTH / 2, 8), window.innerWidth - HOVER_CARD_WIDTH - 8);
-  // Prefer showing above the day; flip below when it's too close to the top of the window.
   const above = rect.top > 220;
   const position = above
     ? { bottom: window.innerHeight - rect.top + 6 }

@@ -30,17 +30,12 @@ function applyTheme(theme: Theme) {
   root.style.colorScheme = dark ? "dark" : "light";
 }
 
-/**
- * Light / Dark / System theme. Replaces next-themes, which renders a <script> inside a client
- * component and triggers a React 19 console error. The no-flash script lives in app/layout.tsx.
- */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(readSavedTheme);
 
   useEffect(() => {
     applyTheme(theme);
     if (theme !== "system") return;
-    // While on "System", follow the device when it switches between light and dark.
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => applyTheme("system");
     media.addEventListener("change", onChange);
@@ -52,7 +47,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // Storage can be blocked (private mode); the theme still applies for this visit.
     }
   }, []);
 

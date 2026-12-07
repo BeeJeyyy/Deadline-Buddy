@@ -14,7 +14,6 @@ import { getProgress } from "@/lib/group";
 import type { Task, TaskPriority, TaskStatus, User } from "@/types";
 import { GoogleButton } from "./google-button";
 
-/** What the get_invite_preview SQL function returns. */
 export interface InvitePreviewData {
   group: { id: string; name: string };
   members: { id: string; name: string }[];
@@ -37,13 +36,8 @@ const initialsOf = (name: string) =>
     .join("") || "?";
 
 const noop = () => {};
-// A signed-out visitor can't add or move anything.
 const cannotMove = () => false;
 
-/**
- * What a signed-out visitor sees when they open an invite link: the group's board, read-only.
- * Clicking anything in the board asks them to sign in with Google.
- */
 export function InvitePreview({ code, preview }: { code: string; preview: InvitePreviewData }) {
   const [signInOpen, setSignInOpen] = useState(false);
   const [view, setView] = useState<GroupViewKey>("board");
@@ -102,7 +96,6 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
             <ProgressSummary {...progress} />
           </div>
 
-          {/* Capturing the click here means nothing inside the views actually runs; it just asks to sign in. */}
           <div
             role="group"
             aria-label={`Preview of ${preview.group.name}`}
@@ -144,7 +137,6 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
             {view === "team" && (
               <TeamView
                 groupId={preview.group.id}
-                // Neither id matches a real user, so no owner-only controls (remove member, delete group) show.
                 ownerId="preview-owner"
                 currentUserId="preview-visitor"
                 members={members}
@@ -157,7 +149,6 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
         </div>
       </main>
 
-      {/* Outside the clickable board on purpose, so clicks inside the dialog aren't intercepted. */}
       <Dialog open={signInOpen} onOpenChange={setSignInOpen}>
         <DialogContent className="rounded-2xl sm:max-w-sm">
           <DialogHeader>

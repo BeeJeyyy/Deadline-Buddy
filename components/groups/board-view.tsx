@@ -9,13 +9,10 @@ interface BoardViewProps {
   tasks: Task[];
   membersById: Map<string, User>;
   now: Date;
-  /** When false the Done column is hidden (Settings → Show completed tasks). */
   showCompleted: boolean;
   onAdd: (status: TaskStatus) => void;
   onMove: (taskId: string, status: TaskStatus) => void;
-  /** Only the admin sees the add buttons. */
   canAdd: boolean;
-  /** Admin: every task. Member: only tasks assigned to them. */
   canMoveTask: (task: Task) => boolean;
   canEdit: boolean;
   onEdit: (task: Task) => void;

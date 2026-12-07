@@ -2,7 +2,6 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 
 interface PageHeaderProps {
   title: string;
-  /** Optional actions shown on the right (buttons, etc.). */
   children?: React.ReactNode;
 }
 

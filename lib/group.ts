@@ -22,13 +22,11 @@ export const isTaskPriority = (value: string): value is TaskPriority =>
 export const getStatusLabel = (status: TaskStatus) =>
   TASK_STATUSES.find((s) => s.value === status)?.label ?? status;
 
-/** The status one column to the left (-1) or right (1), or null at the edges. */
 export function getAdjacentStatus(status: TaskStatus, direction: -1 | 1): TaskStatus | null {
   const index = TASK_STATUSES.findIndex((s) => s.value === status);
   return TASK_STATUSES[index + direction]?.value ?? null;
 }
 
-/** Earliest deadline first; tasks without a deadline go last. ISO dates sort as strings. */
 export const byDueDate = (a: Task, b: Task) => {
   if (a.dueDate === b.dueDate) return 0;
   if (!a.dueDate) return 1;
@@ -42,7 +40,6 @@ export function groupByStatus(tasks: Task[]): Record<TaskStatus, Task[]> {
   return columns;
 }
 
-/** List view: overdue work first, then everything still open, then finished tasks. */
 export function getListSections(tasks: Task[], now: Date) {
   const sorted = [...tasks].sort(byDueDate);
   return {

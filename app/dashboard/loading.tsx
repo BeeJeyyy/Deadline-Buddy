@@ -1,7 +1,6 @@
 import { Skeleton } from "@/components/shared/skeleton";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
-/** Shown while the Dashboard loads. It mirrors the real page so nothing jumps when the data arrives. */
 export default function DashboardLoading() {
   return (
     <div role="status" aria-busy="true">

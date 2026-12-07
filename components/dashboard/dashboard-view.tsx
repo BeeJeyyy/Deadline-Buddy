@@ -18,9 +18,7 @@ interface DashboardViewProps {
   users: User[];
   initialGroups: Group[];
   initialTasks: Task[];
-  /** From Settings → Deadline reminders. */
   showReminders: boolean;
-  /** Server timestamp, used for the first render so server and client markup match. */
   nowIso: string;
 }
 
@@ -38,8 +36,6 @@ export function DashboardView({
   const [newGroupOpen, setNewGroupOpen] = useState(false);
   const [, startTransition] = useTransition();
 
-  // After hydration, switch to the visitor's local clock so the greeting and
-  // overdue checks use their timezone rather than the server's.
   useEffect(() => setNow(new Date()), []);
 
   const stats = useMemo(() => computeStats(tasks, groups, user.id, now), [tasks, groups, user.id, now]);
@@ -49,7 +45,6 @@ export function DashboardView({
   );
   const dueSoon = useMemo(() => getMyOpenTasks(tasks, user.id), [tasks, user.id]);
 
-  // Optimistic update first, then persist; roll back if Supabase rejects the change.
   const toggleStar = (id: string) => {
     const next = !groups.find((g) => g.id === id)?.starred;
     const apply = (starred: boolean) =>
@@ -99,8 +94,6 @@ export function DashboardView({
         {showReminders && <ReminderBanner stats={stats} />}
         <StatsGrid stats={stats} />
 
-        {/* One column until there's room for two (xl). Deadlines come first when stacked, because they
-            are what people open the app for. */}
         <div className="grid gap-6 pt-2 sm:pt-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
           <div className="order-last min-w-0 xl:order-none">
             <GroupsSection summaries={summaries} onToggleStar={toggleStar} />

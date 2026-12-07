@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, LayoutGrid, LogOut, Plus, SlidersHorizontal, SquareCheckBig } from "lucide-react";
+import { Check, ClipboardCheck, LayoutGrid, LogOut, Plus, SlidersHorizontal, SquareCheckBig } from "lucide-react";
 
-import { UserAvatar } from '@/components/shared/user-avatar';
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -32,42 +32,45 @@ interface AppSidebarProps {
   user: User;
   groups: Group[];
   myTaskCount: number;
-  /** Tasks assigned to the signed-in user; they fill the deadline calendar. */
   myTasks: Task[];
   nowIso: string;
-  /** From Settings → Week starts on. 0 = Sunday, 1 = Monday. */
   weekStartsOn: WeekStart;
-  /** From Settings → Show deadline calendar. */
   showCalendar: boolean;
+  isGroupOwner: boolean;
+  reviewCount: number;
 }
 
-const NAV_ITEMS = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutGrid },
-  { label: "My tasks", href: "/dashboard/tasks", icon: SquareCheckBig },
-  { label: "Settings", href: "/dashboard/settings", icon: SlidersHorizontal },
-] as const;
+const DASHBOARD_ITEM = { label: "Dashboard", href: "/dashboard", icon: LayoutGrid } as const;
+const MY_TASKS_ITEM = { label: "My tasks", href: "/dashboard/tasks", icon: SquareCheckBig } as const;
+const REVIEWS_ITEM = { label: "Reviews", href: "/dashboard/review", icon: ClipboardCheck } as const;
+const SETTINGS_ITEM = { label: "Settings", href: "/dashboard/settings", icon: SlidersHorizontal } as const;
 
-/**
- * Highlight for the page you are on. It keys off aria-current (set on the link itself), so it works
- * whichever data-attribute convention your generated sidebar component uses.
- */
 const ACTIVE_STYLES =
   "aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:hover:bg-primary aria-[current=page]:hover:text-primary-foreground";
 
-/** "Dashboard" is only active on the dashboard itself; a group page highlights that group instead. */
 function isNavActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === href;
   return pathname.startsWith(href);
 }
 
-export function AppSidebar({ user, groups, myTaskCount, myTasks, nowIso, weekStartsOn, showCalendar }: AppSidebarProps) {
+export function AppSidebar({
+  user,
+  groups,
+  myTaskCount,
+  myTasks,
+  nowIso,
+  weekStartsOn,
+  showCalendar,
+  isGroupOwner,
+  reviewCount,
+}: AppSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [newGroupOpen, setNewGroupOpen] = useState(false);
   const { isMobile, setOpenMobile } = useSidebar();
+  const navItems = [DASHBOARD_ITEM, MY_TASKS_ITEM, ...(isGroupOwner ? [REVIEWS_ITEM] : []), SETTINGS_ITEM];
+  const badgeFor = (label: string) => (label === "My tasks" ? myTaskCount : label === "Reviews" ? reviewCount : 0);
 
-  // On phones and tablets the sidebar is a drawer on top of the page. Close it the moment a link is
-  // tapped so the page is visible straight away; the effect also covers links that open other ways.
   const closeDrawer = () => {
     if (isMobile) setOpenMobile(false);
   };
@@ -75,8 +78,6 @@ export function AppSidebar({ user, groups, myTaskCount, myTasks, nowIso, weekSta
     setOpenMobile(false);
   }, [pathname, setOpenMobile]);
 
-  // While the New group dialog is open, the sidebar fades and blurs along with the rest of the page,
-  // so the highlighted item doesn't compete with the dialog.
   const dim = newGroupOpen ? "pointer-events-none select-none opacity-50 blur-[3px]" : "";
 
   return (
@@ -94,7 +95,7 @@ export function AppSidebar({ user, groups, myTaskCount, myTasks, nowIso, weekSta
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
+              {navItems.map(({ label, href, icon: Icon }) => {
                 const active = isNavActive(pathname, href);
                 return (
                   <SidebarMenuItem key={href}>
@@ -107,9 +108,9 @@ export function AppSidebar({ user, groups, myTaskCount, myTasks, nowIso, weekSta
                       <span>{label}</span>
                       <LinkPending />
                     </SidebarMenuButton>
-                    {label === "My tasks" && myTaskCount > 0 && (
+                    {badgeFor(label) > 0 && (
                       <SidebarMenuBadge className={active ? "text-primary-foreground" : undefined}>
-                        {myTaskCount}
+                        {badgeFor(label)}
                       </SidebarMenuBadge>
                     )}
                   </SidebarMenuItem>
@@ -148,7 +149,6 @@ export function AppSidebar({ user, groups, myTaskCount, myTasks, nowIso, weekSta
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* mt-auto parks the calendar at the bottom of the sidebar whenever there is room. */}
         {showCalendar && (
           <SidebarGroup className="mt-auto border-t pt-3">
             <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider">Deadlines</SidebarGroupLabel>
@@ -180,7 +180,6 @@ export function AppSidebar({ user, groups, myTaskCount, myTasks, nowIso, weekSta
         </div>
       </SidebarFooter>
 
-      {/* createGroup refreshes the layout, so the new group appears in the list above. */}
       <NewGroupDialog
         open={newGroupOpen}
         onOpenChange={setNewGroupOpen}

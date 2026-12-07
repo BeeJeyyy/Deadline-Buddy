@@ -1,6 +1,5 @@
 import type { Task, TaskPriority, TaskStatus } from "@/types";
 
-/** Columns selected whenever tasks are read, so every query maps the same way. */
 export const TASK_COLUMNS = "id, title, group_id, assignee_id, due_date, status, priority";
 
 export interface TaskRow {

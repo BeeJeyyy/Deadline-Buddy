@@ -1,9 +1,4 @@
--- Invite link preview: lets someone who is NOT signed in see a group before joining it.
--- Run once in the Supabase SQL editor, AFTER 003_settings.sql.
---
--- Anyone who has a group's invite link can see: the group name, member names (no emails),
--- and the tasks (title, status, priority, due date, who it's assigned to). The invite code is the key,
--- so share the link only with people you want to see this.
+
 
 create or replace function public.get_invite_preview(code text)
 returns jsonb

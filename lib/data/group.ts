@@ -16,9 +16,7 @@ export interface GroupDetail {
   showCompleted: boolean;
 }
 
-/** Everything the group page needs. Row level security guarantees members-only access. */
 export const getGroupDetail = cache(async (groupId: string): Promise<GroupDetail> => {
-  // Reuses the dashboard query (cached per request) to know who we are and who is in which group.
   const { user, users, groups, preferences } = await getDashboardData();
   const membership = groups.find((g) => g.id === groupId);
   if (!membership) notFound();

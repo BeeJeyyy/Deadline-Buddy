@@ -3,7 +3,6 @@ import { cn } from "@/lib/utils";
 interface Option<T extends string> {
   value: T;
   label: string;
-  /** Small number shown after the label, e.g. a task count. */
   count?: number;
 }
 
@@ -11,14 +10,11 @@ interface SegmentedControlProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   options: readonly Option<T>[];
-  /** Accessible name for the whole control. */
   label: string;
-  /** "tabs" switches between views; "options" picks one setting value. */
   kind?: "tabs" | "options";
   className?: string;
 }
 
-/** The pill-style switch used for Board/List/Team, task tabs, and the theme picker. */
 export function SegmentedControl<T extends string>({
   value,
   onChange,

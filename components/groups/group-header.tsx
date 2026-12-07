@@ -8,7 +8,6 @@ import { ReportButton } from "./report-button";
 interface GroupHeaderProps {
   groupId: string;
   name: string;
-  /** Only the group admin (owner) can add tasks. */
   isAdmin: boolean;
   onInvite: () => void;
   onNewTask: () => void;
@@ -31,7 +30,6 @@ export function GroupHeader({ groupId, name, isAdmin, onInvite, onNewTask }: Gro
         <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">{name}</h1>
       </div>
 
-      {/* On a phone the buttons shrink to icons so the group name still has room. */}
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <ReportButton groupId={groupId} />
         <Button variant="outline" onClick={onInvite} aria-label="Invite groupmates" className="max-sm:size-10 max-sm:px-0">

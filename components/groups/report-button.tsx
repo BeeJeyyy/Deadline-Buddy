@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { getGroupReportData } from "@/app/dashboard/groups/report-actions";
 import { Button } from "@/components/ui/button";
 
-/** Builds the group's progress report as a PDF and downloads it. */
 export function ReportButton({ groupId }: { groupId: string }) {
   const [busy, setBusy] = useState(false);
 
@@ -19,7 +18,6 @@ export function ReportButton({ groupId }: { groupId: string }) {
         toast.error(result.error);
         return;
       }
-      // The PDF library is only downloaded the first time someone asks for a report.
       const { downloadGroupReport } = await import("@/lib/report/group-report");
       await downloadGroupReport(result.data);
       toast.success("Report downloaded");

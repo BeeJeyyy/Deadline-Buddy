@@ -1,9 +1,4 @@
--- "Reset invite link": lets a group's admin (owner) replace the group's invite code.
--- The old link stops working at once; people who already joined stay in the group.
--- Run once in the Supabase SQL editor, AFTER 009_close_bypasses.sql.
 
--- Security definer because groups has no UPDATE policy; this function is the only way to change the code,
--- and it checks that the caller owns the group.
 create function public.reset_invite_code(gid uuid)
 returns text
 language plpgsql
@@ -11,7 +6,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  new_code text := replace(gen_random_uuid()::text, '-', '');  -- same format as the column default
+  new_code text := replace(gen_random_uuid()::text, '-', ''); 
 begin
   if auth.uid() is null or not public.is_group_owner(gid) then
     raise exception 'Only the group owner can reset the invite link.';

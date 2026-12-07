@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** Plain <select> styled like <Input>. Native selects are accessible and work great on mobile. */
 export function NativeSelect({ className, ...props }: React.ComponentProps<"select">) {
   return (
     <select

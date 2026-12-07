@@ -5,12 +5,6 @@ import { InvitePreview, type InvitePreviewData } from "@/components/join/invite-
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 
-/**
- * Opened from an invite link.
- * - Signed in: joins the group right away and opens it.
- * - Signed out: shows a read-only preview of the group first, and asks them to sign in with Google
- *   only when they click something.
- */
 export default async function JoinPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const supabase = await createClient();

@@ -17,12 +17,12 @@ export interface NewTaskInput {
   status: TaskStatus;
   priority: TaskPriority;
   assigneeId: string | null;
-  dueDate: string | null; // YYYY-MM-DD
+  dueDate: string | null;
 }
 
 const MAX_TITLE_LENGTH = 120;
 const fail = (error: string) => ({ ok: false as const, error });
-const refresh = () => revalidatePath("/dashboard", "layout"); // also refreshes the sidebar
+const refresh = () => revalidatePath("/dashboard", "layout");
 
 export async function createTask(input: NewTaskInput): Promise<CreateTaskResult> {
   const title = input.title.trim();
@@ -37,7 +37,6 @@ export async function createTask(input: NewTaskInput): Promise<CreateTaskResult>
   } = await supabase.auth.getUser();
   if (!user) return fail("Please sign in again.");
 
-  // Roles: only the group admin (the creator) hands out tasks.
   const { data: group } = await supabase.from("groups").select("created_by").eq("id", input.groupId).single();
   if (!group || group.created_by !== user.id) return fail("Only the group admin can add tasks.");
 
@@ -68,7 +67,7 @@ export async function updateTaskStatus(taskId: string, status: TaskStatus): Prom
   } = await supabase.auth.getUser();
   if (!user) return fail("Please sign in again.");
 
-  // Roles: the admin can move any task; a member can only move the tasks assigned to them.
+
   const { data: task } = await supabase.from("tasks").select("group_id, assignee_id").eq("id", taskId).single();
   if (!task) return fail("Task not found.");
   if (task.assignee_id !== user.id) {
@@ -94,7 +93,7 @@ export interface TaskEdits {
   dueDate: string | null; // YYYY-MM-DD
 }
 
-/** Edits a task's title, assignee, priority and due date. Only the group owner (the admin) may do this. */
+
 export async function updateTask(taskId: string, edits: TaskEdits): Promise<ActionResult> {
   const title = edits.title.trim();
   if (!title) return fail("Enter a task title.");
@@ -114,7 +113,7 @@ export async function updateTask(taskId: string, edits: TaskEdits): Promise<Acti
   const { data: group } = await supabase.from("groups").select("created_by").eq("id", task.group_id).single();
   if (!group || group.created_by !== user.id) return fail("Only the group owner can edit tasks.");
 
-  // The assignee has to be someone who is actually in this group.
+
   if (edits.assigneeId) {
     const { data: member } = await supabase
       .from("group_members")
@@ -144,10 +143,10 @@ export async function updateTask(taskId: string, edits: TaskEdits): Promise<Acti
 export async function removeMember(groupId: string, userId: string): Promise<ActionResult> {
   const supabase = await createClient();
 
-  // Hand their tasks back to "unassigned" so nothing is left pointing at a non-member.
+
   await supabase.from("tasks").update({ assignee_id: null }).eq("group_id", groupId).eq("assignee_id", userId);
 
-  // Row level security only lets the group owner delete other members' rows.
+
   const { data, error } = await supabase
     .from("group_members")
     .delete()

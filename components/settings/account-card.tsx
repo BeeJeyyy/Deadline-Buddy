@@ -17,7 +17,7 @@ export function AccountCard({ provider }: { provider: string }) {
 
   const handleDelete = () => {
     startTransition(async () => {
-      const result = await deleteMyData(); // redirects to the dashboard on success
+      const result = await deleteMyData();
       if (!result.ok) toast.error(result.error);
     });
   };

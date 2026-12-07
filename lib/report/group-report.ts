@@ -21,7 +21,6 @@ const dayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numer
 const shortDayFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 const timeFormat = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" });
 
-/** The built-in PDF fonts only cover Latin-1, so swap fancy punctuation and drop anything else. */
 function safe(text: string): string {
   return text
     .replace(/[\u202F\u00A0]/g, " ")
@@ -45,7 +44,6 @@ const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / who
 const STATUS_LABEL = { todo: "To do", in_progress: "In progress", done: "Done" } as const;
 const PRIORITY_LABEL = { low: "Low", medium: "Medium", high: "High" } as const;
 
-/** How a finished task compares with its deadline. `days` is negative when finished early. */
 function getResult(task: ReportTask): { text: string; late: boolean; measured: boolean; days: number } {
   if (!task.completedAt) return { text: "Date not recorded", late: false, measured: false, days: 0 };
   if (!task.dueDate) return { text: "No deadline", late: false, measured: false, days: 0 };
@@ -56,7 +54,6 @@ function getResult(task: ReportTask): { text: string; late: boolean; measured: b
   return { text: `Late by ${days} ${days === 1 ? "day" : "days"}`, late: true, measured: true, days };
 }
 
-/** Whole days from creation to completion (0 = same day). */
 function daysToFinish(task: ReportTask): number | null {
   if (!task.completedAt) return null;
   const diff = startOfDay(new Date(task.completedAt)).getTime() - startOfDay(new Date(task.createdAt)).getTime();
@@ -66,7 +63,6 @@ function daysToFinish(task: ReportTask): number | null {
 const isOverdue = (task: ReportTask, today: Date) =>
   task.status !== "done" && task.dueDate !== null && fromDay(task.dueDate).getTime() < today.getTime();
 
-/** Monday of the week that contains `date`. */
 function weekStart(date: Date): Date {
   const d = startOfDay(date);
   const offset = (d.getDay() + 6) % 7;
@@ -81,7 +77,6 @@ interface MemberStats {
   assignedDone: number;
   open: ReportTask[];
   overdue: number;
-  /** Tasks this person finished (falls back to the assignee when nobody was recorded). */
   credited: ReportTask[];
   onTime: number;
   late: number;
@@ -89,7 +84,6 @@ interface MemberStats {
   share: number;
 }
 
-/** Builds the group progress and performance report as a PDF document (A4, portrait). */
 export async function buildGroupReport(data: ReportData, now = new Date()) {
   const [{ jsPDF: PDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
 
@@ -102,7 +96,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
   const membersById = new Map(data.members.map((m) => [m.id, m]));
   const nameOf = (id: string | null) => (id ? safe(membersById.get(id)?.name ?? "Former member") : "Unassigned");
 
-  // ── Numbers used throughout the report ─────────────────────────────
   const done = data.tasks.filter((t) => t.status === "done");
   const inProgress = data.tasks.filter((t) => t.status === "in_progress");
   const todo = data.tasks.filter((t) => t.status === "todo");
@@ -141,7 +134,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
   };
 
   const stats: MemberStats[] = data.members.map((m) => buildStats(m));
-  // Work nobody can be credited to (no assignee, or a member who has since left) still has to add up.
   const leftover = buildStats(null, "Unassigned / former members");
   if (leftover.assigned > 0 || leftover.credited.length > 0) stats.push(leftover);
 
@@ -200,7 +192,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
     y = ((doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY ?? y) + gap;
   };
 
-  // ── Cover band ─────────────────────────────────────────────────────
   doc.setFillColor(...INK);
   doc.rect(0, 0, pageWidth, 52, "F");
   doc.setFillColor(...ACCENT);
@@ -240,7 +231,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
   );
   doc.text(`Generated ${formatStamp(now.toISOString())} by ${safe(data.generatedBy) || "a member"}`, MARGIN, 47);
 
-  // ── Summary cards ──────────────────────────────────────────────────
   const cards: { label: string; value: string; tone?: Rgb }[] = [
     { label: "Total tasks", value: String(data.tasks.length) },
     { label: "Completed", value: String(done.length), tone: GREEN },
@@ -271,7 +261,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
   });
   y += 29;
 
-  // ── Overall completion + on-time rate bars ─────────────────────────
   const bar = (label: string, value: string, share: number, color: Rgb) => {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
@@ -295,7 +284,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
   );
   y += 3;
 
-  // ── Summary of findings (written for whoever reads the report) ─────
   heading("Summary");
   const lines: string[] = [];
   lines.push(
@@ -342,7 +330,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
   });
   y += 6;
 
-  // ── Member performance table ───────────────────────────────────────
   heading("Member performance", "Done = tasks that member finished");
   autoTable(doc, {
     ...tableStyle,
@@ -410,7 +397,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
   doc.text(legend, MARGIN, y);
   y += legend.length * 3.6 + 9;
 
-  // ── Weekly activity chart ──────────────────────────────────────────
   const stamps = done.filter((t) => t.completedAt).map((t) => new Date(t.completedAt!));
   if (stamps.length > 0) {
     const counts = new Map<number, number>();
@@ -460,12 +446,10 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
     y = chartTop + chartHeight + 17;
   }
 
-  // ── Individual breakdown ───────────────────────────────────────────
   heading("Individual breakdown", "Every task each member finished, with dates");
   stats.forEach((s) => {
     ensureSpace(34);
 
-    // Name strip
     doc.setFillColor(...ACCENT_SOFT);
     doc.roundedRect(MARGIN, y, contentWidth, 11, 2, 2, "F");
     doc.setFont("helvetica", "bold");
@@ -536,7 +520,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
     y += 8;
   });
 
-  // ── Still open ─────────────────────────────────────────────────────
   const stillOpen = [...open].sort((a, b) => {
     const rank = (t: ReportTask) => (isOverdue(t, today) ? 0 : t.dueDate ? 1 : 2);
     return rank(a) - rank(b) || (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999");
@@ -573,7 +556,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
     afterTable();
   }
 
-  // ── Notes on how the numbers were produced ─────────────────────────
   const unrecorded = done.filter((t) => !t.completedAt).length;
   const notes = [
     "Completion dates and the person who finished a task are recorded automatically by Deadline Buddy the moment a task is moved to Done.",
@@ -594,7 +576,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
     y += wrapped.length * 3.9 + 2;
   });
 
-  // ── Footer on every page ───────────────────────────────────────────
   const pageCount = doc.getNumberOfPages();
   for (let page = 1; page <= pageCount; page++) {
     doc.setPage(page);
@@ -614,7 +595,6 @@ export async function buildGroupReport(data: ReportData, now = new Date()) {
   return { doc, filename };
 }
 
-/** Builds the report and saves it through the browser's download. */
 export async function downloadGroupReport(data: ReportData) {
   const { doc, filename } = await buildGroupReport(data);
   doc.save(filename);

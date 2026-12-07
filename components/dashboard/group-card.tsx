@@ -22,7 +22,6 @@ export function GroupCard({ summary, onToggleStar }: GroupCardProps) {
       <CardContent className="space-y-3 px-5">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold leading-snug">
-            {/* Stretched link: the whole card is clickable, the star button stays on top */}
             <Link href={`/dashboard/groups/${group.id}`} className="after:absolute after:inset-0">
               {group.name}
             </Link>

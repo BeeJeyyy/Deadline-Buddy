@@ -10,7 +10,6 @@ export interface SettingsData {
   user: User;
   preferences: Preferences;
   avatarUrl: string | null;
-  /** How the user signed in, e.g. "google" or "email". */
   provider: string;
 }
 

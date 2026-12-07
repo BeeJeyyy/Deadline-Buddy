@@ -12,7 +12,7 @@ interface MemberCardProps {
   progress: { done: number; total: number; percent: number };
   isYou: boolean;
   isOwner: boolean;
-  onRemove?: () => void; // only passed when the viewer is allowed to remove this member
+  onRemove?: () => void;
 }
 
 export function MemberCard({ member, progress, isYou, isOwner, onRemove }: MemberCardProps) {

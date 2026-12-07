@@ -3,7 +3,6 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types";
 
-/** The member's photo (or initials); a dashed "?" circle when the task has no assignee. */
 export function MemberAvatar({ user, className }: { user?: User | null; className?: string }) {
   if (!user) {
     return (

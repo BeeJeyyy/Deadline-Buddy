@@ -18,7 +18,6 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
 }
 
-/** Generic "are you sure?" dialog for destructive actions. */
 export function ConfirmDialog({
   open,
   onOpenChange,

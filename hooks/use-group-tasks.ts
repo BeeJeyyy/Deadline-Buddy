@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { updateTaskStatus } from "@/app/dashboard/groups/actions";
 import type { Task, TaskStatus } from "@/types";
 
-/** Local task state for the group page: instant updates, saved in the background, rolled back on failure. */
 export function useGroupTasks(initialTasks: Task[]) {
   const [tasks, setTasks] = useState(initialTasks);
   const [, startTransition] = useTransition();
@@ -28,7 +27,6 @@ export function useGroupTasks(initialTasks: Task[]) {
     });
   };
 
-  /** Applies changes the server has already saved (used by the Edit task dialog). */
   const applyEdit = (id: string, changes: Partial<Task>) => patch(id, changes);
 
   const addTask = (task: Task) => setTasks((prev) => [...prev, task]);

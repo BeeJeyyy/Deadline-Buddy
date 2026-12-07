@@ -50,16 +50,15 @@ export async function createGroup(rawName: string): Promise<CreateGroupResult> {
 
   const supabase = await createClient();
 
-  // created_by defaults to auth.uid(); a database trigger adds the creator as the first member.
   const { data, error } = await supabase.from("groups").insert({ name }).select("id").single();
   if (error) return { ok: false, error: "Couldn’t create the group. Try again." };
 
-  revalidatePath("/dashboard", "layout"); // refresh the sidebar's group list too
+  revalidatePath("/dashboard", "layout");
   return { ok: true, groupId: data.id };
 }
 
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/"); // point this at your login route
+  redirect("/");
 }

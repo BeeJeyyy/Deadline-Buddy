@@ -23,7 +23,6 @@ interface NewTaskDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   groupId: string;
-  /** Column the task is being added to. */
   status: TaskStatus;
   members: User[];
   currentUserId: string;

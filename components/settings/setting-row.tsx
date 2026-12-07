@@ -1,13 +1,10 @@
 interface SettingRowProps {
   title: string;
   description: string;
-  /** The control on the right: a switch, select, or button. */
   children: React.ReactNode;
-  /** On phones, put the control under the text instead of beside it (use for selects and buttons). */
   stackOnMobile?: boolean;
 }
 
-/** One labelled setting. Wrap several in a `divide-y` container. */
 export function SettingRow({ title, description, children, stackOnMobile }: SettingRowProps) {
   return (
     <div

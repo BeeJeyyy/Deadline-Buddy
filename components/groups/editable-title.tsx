@@ -10,21 +10,15 @@ const MAX_TITLE_LENGTH = 120;
 
 interface EditableTitleProps {
   title: string;
-  /** Only the group owner can rename; everyone else just sees the text. */
   canEdit: boolean;
   onSave: (title: string) => void;
   className?: string;
 }
 
-/**
- * A task title the group owner can rename in place: click the pencil (or double-click the title),
- * type, then press Enter or click away to save. Escape cancels.
- * The pencil shows when the parent row or card has the `group` class and is hovered or focused.
- */
 export function EditableTitle({ title, canEdit, onSave, className }: EditableTitleProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
-  const finished = useRef(false); // stops Enter + blur from saving twice
+  const finished = useRef(false);
 
   if (!canEdit) return <span className={className}>{title}</span>;
 

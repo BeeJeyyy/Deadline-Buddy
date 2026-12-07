@@ -35,7 +35,7 @@ export async function updateDisplayName(rawName: string): Promise<ActionResult> 
     .select("id");
 
   if (error || !data?.length) return fail("Couldn’t save your name. Try again.");
-  refresh(); // updates the name in the sidebar too
+  refresh();
   return { ok: true };
 }
 
@@ -80,15 +80,10 @@ export async function updatePreferences(changes: Partial<Preferences>): Promise<
   return { ok: true };
 }
 
-/**
- * Deletes the groups you created (their tasks go with them) and removes you from groups you joined.
- * Your account and profile stay.
- */
 export async function deleteMyData(): Promise<ActionResult> {
   const { supabase, userId } = await getUserId();
   if (!userId) return fail("Not signed in.");
 
-  // Order matters: unassign while we're still a member, then leave.
   const owned = await supabase.from("groups").delete().eq("created_by", userId);
   if (owned.error) return fail("Couldn’t delete your groups. Try again.");
 

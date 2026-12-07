@@ -55,18 +55,13 @@ function toUser(profile: ProfileRow): User {
   return { id: profile.id, name, email: profile.email, initials, avatarUrl: profile.avatar_url };
 }
 
-/**
- * Loads everything the dashboard needs in one place.
- * Wrapped in `cache` so the layout and the page share a single round trip per request.
- * Row level security (see supabase/schema.sql) limits results to the signed-in user's groups.
- */
 export const getDashboardData = cache(async (): Promise<DashboardData> => {
   const supabase = await createClient();
 
   const {
     data: { user: authUser },
   } = await supabase.auth.getUser();
-  if (!authUser) redirect("/"); // point this at your login route
+  if (!authUser) redirect("/"); 
 
   const [profileRes, membershipRes, taskRes] = await Promise.all([
     supabase

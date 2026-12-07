@@ -14,9 +14,7 @@ interface TaskCardProps {
   assignee?: User;
   now: Date;
   onMove: (status: TaskStatus) => void;
-  /** True for the admin, or for the member this task is assigned to. */
   canMove: boolean;
-  /** True for the group owner, who can edit the task details. */
   canEdit: boolean;
   onEdit: () => void;
 }
@@ -33,7 +31,6 @@ export function TaskCard({ task, assignee, now, onMove, canMove, canEdit, onEdit
           {task.title}
         </p>
 
-        {/* Edit and move buttons: visible on hover/focus, always visible on touch screens */}
         <div className="-mr-1.5 -mt-1 flex shrink-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
           {canEdit && (
             <Button variant="ghost" size="icon" className="size-6" aria-label="Edit task" onClick={onEdit}>

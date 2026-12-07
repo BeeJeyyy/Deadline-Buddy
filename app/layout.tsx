@@ -24,7 +24,6 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: next-themes adds the theme class to <html> before React loads.
     <html
       lang="en"
       suppressHydrationWarning

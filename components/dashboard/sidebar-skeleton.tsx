@@ -17,10 +17,6 @@ const NAV = [
   { label: "Settings", icon: SlidersHorizontal },
 ];
 
-/**
- * The sidebar while its data loads. It uses the real <Sidebar>, so it takes the same width and the
- * page doesn't jump when the real one replaces it. Only the parts that depend on data are placeholders.
- */
 export function SidebarSkeleton() {
   return (
     <Sidebar>

@@ -27,7 +27,6 @@ function SubmitButton({ label, fullWidth }: { label: string; fullWidth?: boolean
   );
 }
 
-/** Starts Google sign-in and remembers which invite to join afterwards. */
 export function GoogleButton({ code, label, fullWidth }: { code: string; label: string; fullWidth?: boolean }) {
   return (
     <form action={signInWithGoogleForInvite.bind(null, code)} className={cn(fullWidth && "w-full")}>

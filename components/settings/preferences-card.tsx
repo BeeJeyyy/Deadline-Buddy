@@ -27,7 +27,6 @@ export function PreferencesCard({ initial }: { initial: Preferences }) {
   const [preferences, setPreferences] = useState<Saveable>(initial);
   const [, startTransition] = useTransition();
 
-  // Update the screen first, save in the background, and undo if saving fails.
   const save = (changes: Partial<Saveable>) => {
     const previous = preferences;
     setPreferences({ ...preferences, ...changes });

@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import type { GroupBreakdownItem } from "@/lib/my-tasks";
 
-/** Side panel: how my tasks are spread across groups. */
 export function GroupBreakdown({ items }: { items: GroupBreakdownItem[] }) {
   return (
     <Card className="gap-4 rounded-2xl py-5 shadow-none xl:sticky xl:top-6">

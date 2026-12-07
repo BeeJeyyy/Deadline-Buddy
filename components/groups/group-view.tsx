@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Filter, X } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { useGroupTasks } from "@/hooks/use-group-tasks";
 import { useNow } from "@/hooks/use-now";
 import { getProgress } from "@/lib/group";
@@ -21,12 +23,14 @@ interface GroupViewProps {
   members: User[];
   initialTasks: Task[];
   currentUserId: string;
-  /** From Settings → Show completed tasks. */
+  
   showCompleted: boolean;
   nowIso: string;
+  
+  memberFilterId?: string | null;
+  initialView?: GroupViewKey;
 }
 
-/** Owns the page state (tab, dialogs, tasks) and hands plain props to the views. */
 export function GroupView({
   group,
   members,
@@ -34,17 +38,18 @@ export function GroupView({
   currentUserId,
   showCompleted,
   nowIso,
+  memberFilterId = null,
+  initialView,
 }: GroupViewProps) {
   const now = useNow(nowIso);
   const { tasks, setStatus, applyEdit, addTask, unassignMember } = useGroupTasks(initialTasks);
-  // The group owner is the admin. Admin: adds tasks, edits their details, moves every task.
-  // Member: can only move the tasks assigned to them.
+
   const isAdmin = currentUserId === group.ownerId;
   const canEdit = isAdmin;
   const canMoveTask = (task: Task) => isAdmin || task.assigneeId === currentUserId;
 
   const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [view, setView] = useState<GroupViewKey>("board");
+  const [view, setView] = useState<GroupViewKey>(initialView ?? "board");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [newTask, setNewTask] = useState<{ open: boolean; status: TaskStatus }>({
     open: false,
@@ -52,6 +57,16 @@ export function GroupView({
   });
 
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
+
+  
+  const [filterId, setFilterId] = useState<string | null>(memberFilterId);
+  const filterMember = filterId ? membersById.get(filterId) : undefined;
+  const visibleTasks = useMemo(
+    () => (filterMember ? tasks.filter((t) => t.assigneeId === filterMember.id) : tasks),
+    [tasks, filterMember],
+  );
+  
+  const showDone = showCompleted || filterMember !== undefined;
   const progress = useMemo(() => getProgress(tasks), [tasks]);
 
   const openNewTask = (status: TaskStatus = "todo") => setNewTask({ open: true, status });
@@ -72,12 +87,26 @@ export function GroupView({
           <ProgressSummary {...progress} />
         </div>
 
+        {filterMember && view !== "team" && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/40 px-4 py-2.5 text-sm">
+            <p className="flex min-w-0 items-center gap-2">
+              <Filter className="size-4 shrink-0" />
+              <span className="truncate">
+                Showing only <span className="font-semibold">{filterMember.name}</span>&apos;s tasks
+              </span>
+            </p>
+            <Button variant="ghost" size="sm" onClick={() => setFilterId(null)} className="shrink-0">
+              <X /> Show everyone
+            </Button>
+          </div>
+        )}
+
         {view === "board" && (
           <BoardView
-            tasks={tasks}
+            tasks={visibleTasks}
             membersById={membersById}
             now={now}
-            showCompleted={showCompleted}
+            showCompleted={showDone}
             onAdd={openNewTask}
             onMove={setStatus}
             canAdd={isAdmin}
@@ -88,10 +117,10 @@ export function GroupView({
         )}
         {view === "list" && (
           <ListView
-            tasks={tasks}
+            tasks={visibleTasks}
             membersById={membersById}
             now={now}
-            showCompleted={showCompleted}
+            showCompleted={showDone}
             onSetStatus={setStatus}
             onNewTask={() => openNewTask()}
             canAdd={isAdmin}
@@ -132,7 +161,13 @@ export function GroupView({
           onSaved={applyEdit}
         />
       )}
-      <InviteDialog open={inviteOpen} onOpenChange={setInviteOpen} groupId={group.id} inviteCode={group.inviteCode} isAdmin={isAdmin} />
+      <InviteDialog
+        open={inviteOpen}
+        onOpenChange={setInviteOpen}
+        groupId={group.id}
+        inviteCode={group.inviteCode}
+        isAdmin={isAdmin}
+      />
     </>
   );
 }

@@ -17,7 +17,6 @@ type ThemeValue = (typeof THEMES)[number]["value"];
 export function AppearanceCard() {
   const { theme, setTheme } = useTheme();
 
-  // The saved theme is only known in the browser; wait for it to avoid a hydration mismatch.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 

@@ -36,7 +36,7 @@ export function NewGroupDialog({ open, onOpenChange, onCreated }: NewGroupDialog
   };
 
   const handleOpenChange = (next: boolean) => {
-    if (isPending) return; // don't dismiss while saving
+    if (isPending) return; 
     if (next) onOpenChange(true);
     else close();
   };

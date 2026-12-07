@@ -3,10 +3,6 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 
-/**
- * Finishes an invite after the visitor signed in: joins the group, clears the "pending invite"
- * cookie, then opens the group. Sent here by app/dashboard/layout.tsx.
- */
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const { origin } = new URL(request.url);

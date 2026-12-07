@@ -6,7 +6,6 @@ export type TaskStatus = "done" | "overdue" | "due-soon" | "upcoming" | "no-dead
 
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
-/** Parse an ISO date (YYYY-MM-DD) as local midnight, avoiding UTC drift. */
 const parseDate = (iso: string) => new Date(`${iso}T00:00:00`);
 
 const startOfDay = (date: Date) =>
@@ -36,7 +35,6 @@ export function getDueLabel(task: Task): string {
   return shortDate.format(parseDate(task.dueDate));
 }
 
-/** Open tasks assigned to the user, earliest deadline first. */
 export function getMyOpenTasks(tasks: Task[], userId: string): Task[] {
   return tasks
     .filter((t) => t.assigneeId === userId && !t.completed)

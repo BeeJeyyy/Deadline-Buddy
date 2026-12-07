@@ -12,7 +12,6 @@ export interface TaskSection {
 
 export interface TaskFilters {
   query: string;
-  /** Empty string means "all groups". */
   groupId: string;
 }
 
@@ -35,7 +34,6 @@ export function getTabCounts(tasks: Task[], now: Date): Record<TasksTab, number>
   };
 }
 
-/** What each tab shows. "Open" is split so overdue work always comes first. */
 export function getTaskSections(tab: TasksTab, tasks: Task[], now: Date): TaskSection[] {
   const sorted = [...tasks].sort(byDueDate);
   const overdue = sorted.filter((t) => getTaskStatus(t, now) === "overdue");
@@ -72,7 +70,6 @@ export interface GroupBreakdownItem {
   percent: number;
 }
 
-/** My tasks per group, for the "By group" panel. */
 export function getGroupBreakdown(tasks: Task[], groups: Group[], now: Date): GroupBreakdownItem[] {
   return groups.map((group) => {
     const mine = tasks.filter((t) => t.groupId === group.id);

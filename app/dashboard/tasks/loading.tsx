@@ -1,7 +1,6 @@
 import { PageHeader } from "@/components/shared/page-header";
 import { Skeleton } from "@/components/shared/skeleton";
 
-/** Shown while My tasks loads. The title is real; only the data is a placeholder. */
 export default function TasksLoading() {
   return (
     <div role="status" aria-busy="true">
