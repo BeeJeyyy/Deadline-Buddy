@@ -35,6 +35,8 @@ function SectionHeading({ id, eyebrow, title, children }: { id?: string; eyebrow
   );
 }
 
+/* ── Hero ────────────────────────────────────────────────────────── */
+
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
@@ -54,7 +56,7 @@ export function Hero() {
         </a>
 
         <h1 className="mx-auto mt-6 max-w-3xl text-balance text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-          Group projects, finally on time.
+          Group projects, finally <span className="underline decoration-foreground/25 decoration-4 underline-offset-8">on time</span>.
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-balance text-base text-muted-foreground sm:text-lg">
           One place for your group to split tasks, track deadlines, and see who has finished what. No more chasing
@@ -87,6 +89,7 @@ export function Hero() {
   );
 }
 
+/* ── Features ────────────────────────────────────────────────────── */
 
 const FEATURES = [
   {
@@ -162,6 +165,7 @@ export function Features() {
   );
 }
 
+/* ── How it works ────────────────────────────────────────────────── */
 
 const STEPS = [
   { title: "Create a group", text: "Name your project and share the invite link with your groupmates." },
@@ -191,6 +195,7 @@ export function HowItWorks() {
   );
 }
 
+/* ── Showcase: two product moments ───────────────────────────────── */
 
 function ShowcaseRow({
   eyebrow,
@@ -260,6 +265,7 @@ export function Showcase() {
   );
 }
 
+/* ── Roles ───────────────────────────────────────────────────────── */
 
 const ROLES = [
   {
@@ -314,6 +320,7 @@ export function Roles() {
   );
 }
 
+/* ── FAQ ─────────────────────────────────────────────────────────── */
 
 const FAQS = [
   {
@@ -359,6 +366,7 @@ export function Faq() {
   );
 }
 
+/* ── Final call to action and footer ─────────────────────────────── */
 
 export function FinalCta() {
   return (
@@ -409,6 +417,16 @@ export function Footer() {
             <li>
               <Link href={LOGIN_HREF} className="transition-colors hover:text-foreground">
                 Sign in
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className="transition-colors hover:text-foreground">
+                Privacy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="transition-colors hover:text-foreground">
+                Terms
               </Link>
             </li>
           </ul>

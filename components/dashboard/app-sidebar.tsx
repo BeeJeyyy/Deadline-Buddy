@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ClipboardCheck, LayoutGrid, LogOut, Plus, SlidersHorizontal, SquareCheckBig } from "lucide-react";
+import { Check, ClipboardCheck, LayoutGrid, LogOut, MessageSquarePlus, Plus, SlidersHorizontal, SquareCheckBig } from "lucide-react";
 
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { signOut } from "@/app/dashboard/actions";
+import { FeedbackDialog } from "@/components/feedback/feedback-dialog";
 import { LinkPending } from "@/components/dashboard/link-pending";
 import { NewGroupDialog } from "@/components/dashboard/new-group-dialog";
 import { SidebarCalendar } from "@/components/dashboard/sidebar-calendar";
@@ -67,6 +68,7 @@ export function AppSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const [newGroupOpen, setNewGroupOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { isMobile, setOpenMobile } = useSidebar();
   const navItems = [DASHBOARD_ITEM, MY_TASKS_ITEM, ...(isGroupOwner ? [REVIEWS_ITEM] : []), SETTINGS_ITEM];
   const badgeFor = (label: string) => (label === "My tasks" ? myTaskCount : label === "Reviews" ? reviewCount : 0);
@@ -125,7 +127,7 @@ export function AppSidebar({
             Groups
           </SidebarGroupLabel>
           <SidebarGroupAction aria-label="Create group" title="Create group" onClick={() => setNewGroupOpen(true)}>
-            <Plus />
+            <Plus className="cursor-pointer" />
           </SidebarGroupAction>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -166,6 +168,13 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter className={`p-4 transition-[filter,opacity] duration-200 ${dim}`}>
+        <Button
+          variant="ghost"
+          className="h-9 w-full justify-start gap-2 text-muted-foreground"
+          onClick={() => setFeedbackOpen(true)}
+        >
+          <MessageSquarePlus /> Send feedback
+        </Button>
         <div className="flex items-center gap-3 border-t pt-4">
           <UserAvatar user={user} className="size-9" fallbackClassName="text-xs" />
           <div className="min-w-0 flex-1 leading-tight">
@@ -179,6 +188,14 @@ export function AppSidebar({
           </form>
         </div>
       </SidebarFooter>
+
+      <FeedbackDialog
+        open={feedbackOpen}
+        onOpenChange={(open) => {
+          setFeedbackOpen(open);
+          if (!open) closeDrawer();
+        }}
+      />
 
       <NewGroupDialog
         open={newGroupOpen}

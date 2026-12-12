@@ -36,7 +36,6 @@ const initialsOf = (name: string) =>
     .join("") || "?";
 
 const noop = () => {};
-const cannotMove = () => false;
 
 export function InvitePreview({ code, preview }: { code: string; preview: InvitePreviewData }) {
   const [signInOpen, setSignInOpen] = useState(false);
@@ -115,7 +114,7 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
                 onAdd={noop}
                 onMove={noop}
                 canAdd={false}
-                canMoveTask={cannotMove}
+                canMoveTask={() => false}
                 canEdit={false}
                 onEdit={noop}
               />
@@ -129,7 +128,7 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
                 onSetStatus={noop}
                 onNewTask={noop}
                 canAdd={false}
-                canMoveTask={cannotMove}
+                canMoveTask={() => false}
                 canEdit={false}
                 onEdit={noop}
               />

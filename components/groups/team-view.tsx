@@ -5,6 +5,7 @@ import { Megaphone, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { deleteGroup, removeMember } from "@/app/dashboard/groups/actions";
+import { leaveGroup } from "@/app/dashboard/groups/leave-actions";
 import { Button } from "@/components/ui/button";
 import { getMemberProgress } from "@/lib/group";
 import type { Task, User } from "@/types";
@@ -33,6 +34,7 @@ export function TeamView({
 }: TeamViewProps) {
   const [memberToRemove, setMemberToRemove] = useState<User | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
   const [remindMember, setRemindMember] = useState<User | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -62,9 +64,19 @@ export function TeamView({
     });
   };
 
+  const confirmLeave = () => {
+    startTransition(async () => {
+      const result = await leaveGroup(groupId);
+      if (!result.ok) {
+        toast.error(result.error);
+        setLeaveOpen(false);
+      }
+    });
+  };
+
   const confirmDelete = () => {
     startTransition(async () => {
-      const result = await deleteGroup(groupId); // redirects to the dashboard on success
+      const result = await deleteGroup(groupId);
       if (!result.ok) toast.error(result.error);
     });
   };
@@ -132,6 +144,25 @@ export function TeamView({
         </section>
       )}
 
+      {!isOwner && (
+        <section
+          aria-labelledby="leave-heading"
+          className="flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+        >
+          <div className="min-w-0 space-y-0.5">
+            <h2 id="leave-heading" className="font-semibold">
+              Leave this group
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              You&apos;ll lose access to this group, and the tasks assigned to you become unassigned.
+            </p>
+          </div>
+          <Button variant="outline" className="w-full sm:w-auto sm:shrink-0" onClick={() => setLeaveOpen(true)}>
+            Leave group
+          </Button>
+        </section>
+      )}
+
       <RemindDialog
         key={remindMember?.id ?? "none"}
         member={remindMember}
@@ -148,6 +179,16 @@ export function TeamView({
         confirmLabel="Remove"
         pending={isPending}
         onConfirm={confirmRemove}
+      />
+
+      <ConfirmDialog
+        open={leaveOpen}
+        onOpenChange={setLeaveOpen}
+        title="Leave this group?"
+        description="You'll lose access to it. Your tasks here become unassigned, and a group leader can invite you back with the link."
+        confirmLabel="Leave group"
+        pending={isPending}
+        onConfirm={confirmLeave}
       />
 
       <ConfirmDialog

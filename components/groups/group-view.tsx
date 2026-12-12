@@ -1,15 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Filter, X } from "lucide-react";
+import { SearchX } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useGroupTasks } from "@/hooks/use-group-tasks";
 import { useNow } from "@/hooks/use-now";
+import { EMPTY_FILTERS, countActiveFilters, filterTasks, type TaskFilters } from "@/lib/group-filters";
 import { getProgress } from "@/lib/group";
 import type { GroupInfo, Task, TaskStatus, User } from "@/types";
 import { BoardView } from "./board-view";
 import { EditTaskDialog } from "./edit-task-dialog";
+import { GroupFilters } from "./group-filters";
 import { GroupHeader } from "./group-header";
 import { InviteDialog } from "./invite-dialog";
 import { ListView } from "./list-view";
@@ -23,10 +25,8 @@ interface GroupViewProps {
   members: User[];
   initialTasks: Task[];
   currentUserId: string;
-  
   showCompleted: boolean;
   nowIso: string;
-  
   memberFilterId?: string | null;
   initialView?: GroupViewKey;
 }
@@ -43,7 +43,6 @@ export function GroupView({
 }: GroupViewProps) {
   const now = useNow(nowIso);
   const { tasks, setStatus, applyEdit, addTask, unassignMember } = useGroupTasks(initialTasks);
-
   const isAdmin = currentUserId === group.ownerId;
   const canEdit = isAdmin;
   const canMoveTask = (task: Task) => isAdmin || task.assigneeId === currentUserId;
@@ -58,15 +57,16 @@ export function GroupView({
 
   const membersById = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
 
-  
-  const [filterId, setFilterId] = useState<string | null>(memberFilterId);
-  const filterMember = filterId ? membersById.get(filterId) : undefined;
+  const [filters, setFilters] = useState<TaskFilters>(() => ({
+    ...EMPTY_FILTERS,
+    assignee: memberFilterId && members.some((m) => m.id === memberFilterId) ? memberFilterId : "all",
+  }));
   const visibleTasks = useMemo(
-    () => (filterMember ? tasks.filter((t) => t.assigneeId === filterMember.id) : tasks),
-    [tasks, filterMember],
+    () => filterTasks(tasks, filters, { now, currentUserId, membersById }),
+    [tasks, filters, now, currentUserId, membersById],
   );
-  
-  const showDone = showCompleted || filterMember !== undefined;
+  const filtering = countActiveFilters(filters) > 0;
+  const showDone = showCompleted || filters.assignee !== "all" || filters.status !== "all";
   const progress = useMemo(() => getProgress(tasks), [tasks]);
 
   const openNewTask = (status: TaskStatus = "todo") => setNewTask({ open: true, status });
@@ -87,21 +87,28 @@ export function GroupView({
           <ProgressSummary {...progress} />
         </div>
 
-        {filterMember && view !== "team" && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border bg-muted/40 px-4 py-2.5 text-sm">
-            <p className="flex min-w-0 items-center gap-2">
-              <Filter className="size-4 shrink-0" />
-              <span className="truncate">
-                Showing only <span className="font-semibold">{filterMember.name}</span>&apos;s tasks
-              </span>
-            </p>
-            <Button variant="ghost" size="sm" onClick={() => setFilterId(null)} className="shrink-0">
-              <X /> Show everyone
+        {view !== "team" && tasks.length > 0 && (
+          <GroupFilters
+            filters={filters}
+            onChange={setFilters}
+            members={members}
+            currentUserId={currentUserId}
+            total={tasks.length}
+            shown={visibleTasks.length}
+          />
+        )}
+
+        {view !== "team" && filtering && tasks.length > 0 && visibleTasks.length === 0 && (
+          <div role="status" className="space-y-3 rounded-2xl border border-dashed py-12 text-center">
+            <SearchX className="mx-auto size-6 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">No tasks match your search and filters.</p>
+            <Button variant="outline" onClick={() => setFilters(EMPTY_FILTERS)}>
+              Clear filters
             </Button>
           </div>
         )}
 
-        {view === "board" && (
+        {view === "board" && !(filtering && visibleTasks.length === 0 && tasks.length > 0) && (
           <BoardView
             tasks={visibleTasks}
             membersById={membersById}
@@ -115,7 +122,7 @@ export function GroupView({
             onEdit={setEditingTask}
           />
         )}
-        {view === "list" && (
+        {view === "list" && !(filtering && visibleTasks.length === 0 && tasks.length > 0) && (
           <ListView
             tasks={visibleTasks}
             membersById={membersById}
