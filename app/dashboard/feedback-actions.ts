@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 
 import { friendlyError } from "@/lib/reviews";
 import { createClient } from "@/lib/supabase/server";
@@ -15,6 +16,27 @@ async function readCooldown(supabase: Awaited<ReturnType<typeof createClient>>):
   const { data, error } = await supabase.rpc("feedback_cooldown_seconds");
   if (error || typeof data !== "number") return 0; // not set up yet: behave as if there is no wait
   return data;
+}
+
+/**
+ * Tells the email script "someone just sent feedback, send the thank-you now", so it goes out in seconds instead of
+ * waiting for the script's once-a-minute timer. If it is not set up, or fails, nothing breaks: the timer still sends it.
+ * Needs FEEDBACK_MAILER_URL and FEEDBACK_MAILER_SECRET in .env.local (server only, never NEXT_PUBLIC_).
+ */
+async function kickMailer() {
+  const url = process.env.FEEDBACK_MAILER_URL;
+  const secret = process.env.FEEDBACK_MAILER_SECRET;
+  if (!url || !secret) return;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ secret }),
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch (error) {
+    console.error("Could not reach the feedback mailer (the timer will still send it):", error);
+  }
 }
 
 /** Used by the dialog when it opens, so it can show the countdown. */
@@ -55,5 +77,6 @@ export async function sendFeedback(category: FeedbackCategory, message: string, 
       cooldownSeconds: waiting ? await readCooldown(supabase) : undefined,
     };
   }
+  after(kickMailer); // runs after the response is sent, so the person doesn't wait for it
   return { ok: true, cooldownSeconds: await readCooldown(supabase) };
 }

@@ -128,3 +128,20 @@
     @apply bg-background text-foreground;
   }
 }
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a, button, [role="button"], label, summary {
+  touch-action: manipulation;
+}
+@media (max-width: 767px) {
+  input, textarea, select {
+    font-size: 16px;
+  }
+}
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: none;
+  }
+}

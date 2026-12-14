@@ -1,17 +1,11 @@
 import { getDashboardData } from "@/lib/data/dashboard";
-import { createClient } from "@/lib/supabase/server";
+import { getNavData } from "@/lib/data/nav";
 import { AppSidebar } from "./app-sidebar";
 
 export async function DashboardSidebar() {
   const { user, groups, tasks, preferences } = await getDashboardData();
+  const { myTaskCount, isGroupOwner, reviewCount } = await getNavData();
   const myTasks = tasks.filter((t) => t.assigneeId === user.id);
-  const myTaskCount = myTasks.filter((t) => !t.completed).length;
-
-  const supabase = await createClient();
-  const [owned, pending] = await Promise.all([
-    supabase.from("groups").select("id", { count: "exact", head: true }).eq("created_by", user.id),
-    supabase.rpc("pending_review_count"),
-  ]);
 
   return (
     <AppSidebar
@@ -22,8 +16,8 @@ export async function DashboardSidebar() {
       nowIso={new Date().toISOString()}
       weekStartsOn={preferences.weekStartsOn}
       showCalendar={preferences.showSidebarCalendar}
-      isGroupOwner={(owned.count ?? 0) > 0}
-      reviewCount={typeof pending.data === "number" ? pending.data : 0}
+      isGroupOwner={isGroupOwner}
+      reviewCount={reviewCount}
     />
   );
 }
