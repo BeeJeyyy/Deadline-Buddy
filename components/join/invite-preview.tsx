@@ -113,6 +113,7 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
                 showCompleted
                 onAdd={noop}
                 onMove={noop}
+                onOpen={noop}
                 canAdd={false}
                 canMoveTask={() => false}
                 canEdit={false}
@@ -127,6 +128,7 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
                 showCompleted
                 onSetStatus={noop}
                 onNewTask={noop}
+                onOpen={noop}
                 canAdd={false}
                 canMoveTask={() => false}
                 canEdit={false}
