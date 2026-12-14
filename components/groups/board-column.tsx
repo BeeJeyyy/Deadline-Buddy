@@ -17,6 +17,7 @@ interface BoardColumnProps {
   canMoveTask: (task: Task) => boolean;
   canEdit: boolean;
   onEdit: (task: Task) => void;
+  onOpen: (task: Task) => void;
 }
 
 export function BoardColumn({
@@ -31,6 +32,7 @@ export function BoardColumn({
   canMoveTask,
   canEdit,
   onEdit,
+  onOpen,
 }: BoardColumnProps) {
   return (
     <section aria-label={label} className="flex flex-col gap-3 rounded-2xl border p-3">
@@ -68,6 +70,7 @@ export function BoardColumn({
             canMove={canMoveTask(task)}
             canEdit={canEdit}
             onEdit={() => onEdit(task)}
+            onOpen={() => onOpen(task)}
           />
         ))
       )}

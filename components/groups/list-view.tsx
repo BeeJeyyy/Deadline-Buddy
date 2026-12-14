@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { Task, TaskStatus, User } from "@/types";
 import { DueBadge } from "@/components/shared/due-badge";
 import { MemberAvatar } from "./member-avatar";
+import { TaskMeta } from "./task-meta";
 
 interface ListViewProps {
   tasks: Task[];
@@ -22,6 +23,7 @@ interface ListViewProps {
   canMoveTask: (task: Task) => boolean;
   canEdit: boolean;
   onEdit: (task: Task) => void;
+  onOpen: (task: Task) => void;
 }
 
 export function ListView({
@@ -35,6 +37,7 @@ export function ListView({
   canMoveTask,
   canEdit,
   onEdit,
+  onOpen,
 }: ListViewProps) {
   const sections = useMemo(() => getListSections(tasks, now), [tasks, now]);
 
@@ -49,7 +52,7 @@ export function ListView({
     );
   }
 
-  const rowProps = { membersById, now, onSetStatus, canMoveTask, canEdit, onEdit };
+  const rowProps = { membersById, now, onSetStatus, canMoveTask, canEdit, onEdit, onOpen };
 
   return (
     <div role="tabpanel" className="space-y-6">
@@ -61,12 +64,12 @@ export function ListView({
 }
 
 interface ListSectionProps
-  extends Pick<ListViewProps, "membersById" | "now" | "onSetStatus" | "canMoveTask" | "canEdit" | "onEdit"> {
+  extends Pick<ListViewProps, "membersById" | "now" | "onSetStatus" | "canMoveTask" | "canEdit" | "onEdit" | "onOpen"> {
   title: string;
   tasks: Task[];
 }
 
-function ListSection({ title, tasks, membersById, now, onSetStatus, canMoveTask, canEdit, onEdit }: ListSectionProps) {
+function ListSection({ title, tasks, membersById, now, onSetStatus, canMoveTask, canEdit, onEdit, onOpen }: ListSectionProps) {
   if (tasks.length === 0) return null;
 
   return (
@@ -85,8 +88,15 @@ function ListSection({ title, tasks, membersById, now, onSetStatus, canMoveTask,
               aria-label={`Mark “${task.title}” as ${task.completed ? "not done" : "done"}`}
               className="size-5 rounded-full"
             />
-            <span className={cn("flex-1 truncate", task.completed && "text-muted-foreground line-through")}>
+            <button
+              type="button"
+              onClick={() => onOpen(task)}
+              className={cn("min-w-0 flex-1 cursor-pointer truncate text-left outline-none hover:underline focus-visible:underline", task.completed && "text-muted-foreground line-through")}
+            >
               {task.title}
+            </button>
+            <span className="hidden shrink-0 sm:inline">
+              <TaskMeta task={task} />
             </span>
             <DueBadge task={task} now={now} />
             <MemberAvatar user={task.assigneeId ? membersById.get(task.assigneeId) : undefined} />

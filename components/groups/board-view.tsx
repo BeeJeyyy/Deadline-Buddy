@@ -16,6 +16,7 @@ interface BoardViewProps {
   canMoveTask: (task: Task) => boolean;
   canEdit: boolean;
   onEdit: (task: Task) => void;
+  onOpen: (task: Task) => void;
 }
 
 export function BoardView({
@@ -29,6 +30,7 @@ export function BoardView({
   canMoveTask,
   canEdit,
   onEdit,
+  onOpen,
 }: BoardViewProps) {
   const columns = useMemo(() => groupByStatus(tasks), [tasks]);
   const statuses = showCompleted ? TASK_STATUSES : TASK_STATUSES.filter((s) => s.value !== "done");
@@ -52,6 +54,7 @@ export function BoardView({
           canMoveTask={canMoveTask}
           canEdit={canEdit}
           onEdit={onEdit}
+          onOpen={onOpen}
         />
       ))}
     </div>

@@ -24,6 +24,11 @@ export interface Task {
   status: TaskStatus;
   priority: TaskPriority;
   completed: boolean;
+  dueTime?: string | null;
+  checklistTotal?: number;
+  checklistDone?: number;
+  commentCount?: number;
+  linkCount?: number;
 }
 
 export interface DashboardStats {
@@ -38,7 +43,6 @@ export interface GroupSummary {
   members: User[];
   totalTasks: number;
   doneTasks: number;
-  /** 0–100 */
   progress: number;
   overdueTasks: number;
 }

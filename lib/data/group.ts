@@ -16,19 +16,24 @@ export interface GroupDetail {
   showCompleted: boolean;
 }
 
+type TaskMeta = Pick<Task, "checklistTotal" | "checklistDone" | "commentCount" | "linkCount">;
+
 export const getGroupDetail = cache(async (groupId: string): Promise<GroupDetail> => {
   const { user, users, groups, preferences } = await getDashboardData();
   const membership = groups.find((g) => g.id === groupId);
   if (!membership) notFound();
 
   const supabase = await createClient();
-  const [groupRes, taskRes] = await Promise.all([
+  const [groupRes, taskRes, metaRes] = await Promise.all([
     supabase.from("groups").select("id, name, created_by, invite_code").eq("id", groupId).single(),
     supabase.from("tasks").select(TASK_COLUMNS).eq("group_id", groupId),
+    supabase.rpc("group_task_meta", { p_group_id: groupId }),
   ]);
 
   if (groupRes.error) notFound();
   if (taskRes.error) throw new Error(`Failed to load tasks: ${taskRes.error.message}`);
+
+  const meta = (metaRes.error || !metaRes.data ? {} : metaRes.data) as Record<string, TaskMeta>;
 
   return {
     group: {
@@ -38,7 +43,7 @@ export const getGroupDetail = cache(async (groupId: string): Promise<GroupDetail
       ownerId: groupRes.data.created_by,
     },
     members: users.filter((u) => membership.memberIds.includes(u.id)),
-    tasks: ((taskRes.data ?? []) as unknown as TaskRow[]).map(toTask),
+    tasks: ((taskRes.data ?? []) as unknown as TaskRow[]).map((row) => ({ ...toTask(row), ...meta[row.id] })),
     currentUserId: user.id,
     showCompleted: preferences.showCompleted,
   };

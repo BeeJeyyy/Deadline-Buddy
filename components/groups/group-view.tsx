@@ -17,6 +17,7 @@ import { InviteDialog } from "./invite-dialog";
 import { ListView } from "./list-view";
 import { NewTaskDialog } from "./new-task-dialog";
 import { ProgressSummary } from "./progress-summary";
+import { TaskDetailsSheet } from "./task-details-sheet";
 import { TeamView } from "./team-view";
 import { ViewSwitcher, type GroupViewKey } from "./view-switcher";
 
@@ -48,6 +49,8 @@ export function GroupView({
   const canMoveTask = (task: Task) => isAdmin || task.assigneeId === currentUserId;
 
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+  const openTask = tasks.find((t) => t.id === openTaskId) ?? null;
   const [view, setView] = useState<GroupViewKey>(initialView ?? "board");
   const [inviteOpen, setInviteOpen] = useState(false);
   const [newTask, setNewTask] = useState<{ open: boolean; status: TaskStatus }>({
@@ -120,6 +123,7 @@ export function GroupView({
             canMoveTask={canMoveTask}
             canEdit={canEdit}
             onEdit={setEditingTask}
+            onOpen={(task) => setOpenTaskId(task.id)}
           />
         )}
         {view === "list" && !(filtering && visibleTasks.length === 0 && tasks.length > 0) && (
@@ -134,6 +138,7 @@ export function GroupView({
             canMoveTask={canMoveTask}
             canEdit={canEdit}
             onEdit={setEditingTask}
+            onOpen={(task) => setOpenTaskId(task.id)}
           />
         )}
         {view === "team" && (
@@ -149,6 +154,14 @@ export function GroupView({
         )}
       </div>
 
+      <TaskDetailsSheet
+        task={openTask}
+        members={members}
+        currentUserId={currentUserId}
+        isAdmin={isAdmin}
+        onClose={() => setOpenTaskId(null)}
+        onChanged={applyEdit}
+      />
       <NewTaskDialog
         open={newTask.open}
         onOpenChange={(open) => setNewTask((prev) => ({ ...prev, open }))}
