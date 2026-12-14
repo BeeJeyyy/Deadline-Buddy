@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: "Deadline Buddy",
   description: "Different groups, in one platform.",
   appleWebApp: { capable: true, title: "Deadline Buddy", statusBarStyle: "default" },
-  icons: { apple: "/icon-192.png" },
+  icons: { apple: "/icon-192.png", icon:"/icon.png" },
 };
 
 export const viewport: Viewport = {
