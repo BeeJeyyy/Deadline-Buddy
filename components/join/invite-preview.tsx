@@ -55,7 +55,7 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
 
   return (
     <div className="min-h-svh bg-background">
-      <header className="flex h-[70px] items-center justify-between gap-3 border-b px-4 sm:px-7">
+      <header className="flex h-17.5 items-center justify-between gap-3 border-b px-4 sm:px-7">
         <div className="flex items-center gap-3">
           <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Check className="size-5" />
@@ -141,6 +141,7 @@ export function InvitePreview({ code, preview }: { code: string; preview: Invite
                 ownerId="preview-owner"
                 currentUserId="preview-visitor"
                 members={members}
+                membersCanAddTasks={false}
                 tasks={tasks}
                 onInvite={noop}
                 onMemberRemoved={noop}
