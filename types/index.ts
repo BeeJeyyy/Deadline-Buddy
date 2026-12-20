@@ -24,6 +24,7 @@ export interface Task {
   status: TaskStatus;
   priority: TaskPriority;
   completed: boolean;
+  createdBy?: string | null;
   dueTime?: string | null;
   checklistTotal?: number;
   checklistDone?: number;
@@ -43,6 +44,7 @@ export interface GroupSummary {
   members: User[];
   totalTasks: number;
   doneTasks: number;
+  /** 0–100 */
   progress: number;
   overdueTasks: number;
 }
@@ -52,6 +54,7 @@ export interface GroupInfo {
   name: string;
   inviteCode: string;
   ownerId: string;
+  membersCanAddTasks?: boolean;
 }
 
 export type StartPage = "dashboard" | "tasks";
@@ -64,6 +67,7 @@ export interface Preferences {
   startPage: StartPage;
   weekStartsOn: WeekStart;
   showSidebarCalendar: boolean;
+  notifyActivity: boolean;
   notifyDueToday: boolean;
   notifyDueTomorrow: boolean;
   notifyOverdue: boolean;

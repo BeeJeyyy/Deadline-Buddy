@@ -37,8 +37,15 @@ export async function createTask(input: NewTaskInput): Promise<CreateTaskResult>
   } = await supabase.auth.getUser();
   if (!user) return fail("Please sign in again.");
 
-  const { data: group } = await supabase.from("groups").select("created_by").eq("id", input.groupId).single();
-  if (!group || group.created_by !== user.id) return fail("Only the group admin can add tasks.");
+  const { data: group } = await supabase
+    .from("groups")
+    .select("created_by, members_can_add_tasks")
+    .eq("id", input.groupId)
+    .single();
+  if (!group) return fail("Group not found.");
+  const isOwner = group.created_by === user.id;
+  if (!isOwner && !group.members_can_add_tasks) return fail("Only the group admin can add tasks.");
+  if (!isOwner && input.assigneeId !== user.id) return fail("Members can only add tasks for themselves.");
 
   const { data, error } = await supabase
     .from("tasks")
@@ -90,7 +97,7 @@ export interface TaskEdits {
   title: string;
   assigneeId: string | null;
   priority: TaskPriority;
-  dueDate: string | null; // YYYY-MM-DD
+  dueDate: string | null;
 }
 
 

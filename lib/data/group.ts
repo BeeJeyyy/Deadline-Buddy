@@ -25,7 +25,7 @@ export const getGroupDetail = cache(async (groupId: string): Promise<GroupDetail
 
   const supabase = await createClient();
   const [groupRes, taskRes, metaRes] = await Promise.all([
-    supabase.from("groups").select("id, name, created_by, invite_code").eq("id", groupId).single(),
+    supabase.from("groups").select("id, name, created_by, invite_code, members_can_add_tasks").eq("id", groupId).single(),
     supabase.from("tasks").select(TASK_COLUMNS).eq("group_id", groupId),
     supabase.rpc("group_task_meta", { p_group_id: groupId }),
   ]);
@@ -41,6 +41,7 @@ export const getGroupDetail = cache(async (groupId: string): Promise<GroupDetail
       name: groupRes.data.name,
       inviteCode: groupRes.data.invite_code,
       ownerId: groupRes.data.created_by,
+      membersCanAddTasks: Boolean(groupRes.data.members_can_add_tasks),
     },
     members: users.filter((u) => membership.memberIds.includes(u.id)),
     tasks: ((taskRes.data ?? []) as unknown as TaskRow[]).map((row) => ({ ...toTask(row), ...meta[row.id] })),

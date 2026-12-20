@@ -12,7 +12,15 @@ import { SettingsCard } from "./settings-card";
 
 type Saveable = Pick<
   Preferences,
-  "remindDeadlines" | "showCompleted" | "startPage" | "weekStartsOn" | "showSidebarCalendar"
+  | "remindDeadlines"
+  | "showCompleted"
+  | "startPage"
+  | "weekStartsOn"
+  | "showSidebarCalendar"
+  | "notifyActivity"
+  | "notifyDueToday"
+  | "notifyDueTomorrow"
+  | "notifyOverdue"
 >;
 
 function SectionHeading({ id, children }: { id: string; children: React.ReactNode }) {
@@ -82,6 +90,27 @@ export function PreferencesCard({ initial }: { initial: Preferences }) {
                 <option value="dashboard">Dashboard</option>
                 <option value="tasks">My tasks</option>
               </NativeSelect>
+            </SettingRow>
+          </div>
+        </section>
+
+        <section aria-labelledby="pref-notifications" className="space-y-1">
+          <SectionHeading id="pref-notifications">Notifications</SectionHeading>
+          <div className="divide-y">
+            <SettingRow
+              title="Updates about my tasks"
+              description="Tell me when a task is given to me, someone comments, or a review is answered."
+            >
+              <Switch checked={preferences.notifyActivity} onCheckedChange={(checked) => save({ notifyActivity: checked })} aria-label="Updates about my tasks" />
+            </SettingRow>
+            <SettingRow title="Due today" description="Remind me about tasks that are due today.">
+              <Switch checked={preferences.notifyDueToday} onCheckedChange={(checked) => save({ notifyDueToday: checked })} aria-label="Due today" />
+            </SettingRow>
+            <SettingRow title="Due tomorrow" description="Remind me a day ahead.">
+              <Switch checked={preferences.notifyDueTomorrow} onCheckedChange={(checked) => save({ notifyDueTomorrow: checked })} aria-label="Due tomorrow" />
+            </SettingRow>
+            <SettingRow title="Overdue" description="Keep showing tasks that are past their deadline.">
+              <Switch checked={preferences.notifyOverdue} onCheckedChange={(checked) => save({ notifyOverdue: checked })} aria-label="Overdue" />
             </SettingRow>
           </div>
         </section>

@@ -46,6 +46,7 @@ export async function updatePreferences(changes: Partial<Preferences>): Promise<
     ["remindDeadlines", "remind_deadlines"],
     ["showCompleted", "show_completed"],
     ["showSidebarCalendar", "show_sidebar_calendar"],
+    ["notifyActivity", "notify_activity"],
     ["notifyDueToday", "notify_due_today"],
     ["notifyDueTomorrow", "notify_due_tomorrow"],
     ["notifyOverdue", "notify_overdue"],

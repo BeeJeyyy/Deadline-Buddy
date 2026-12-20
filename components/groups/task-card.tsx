@@ -34,7 +34,7 @@ export function TaskCard({ task, assignee, now, onMove, canMove, canEdit, onEdit
           onClick={onOpen}
           aria-label={`Open details: ${task.title}`}
           className={cn(
-            "min-w-0 flex-1 cursor-pointer wrap-break-words text-left text-sm font-medium leading-snug outline-none hover:underline focus-visible:underline",
+            "min-w-0 flex-1 cursor-pointer break-words text-left text-sm font-medium leading-snug outline-none hover:underline focus-visible:underline",
             done && "text-muted-foreground line-through",
           )}
         >

@@ -30,6 +30,8 @@ interface GroupViewProps {
   nowIso: string;
   memberFilterId?: string | null;
   initialView?: GroupViewKey;
+  /** Opens this task's details right away (from a notification). */
+  initialTaskId?: string | null;
 }
 
 export function GroupView({
@@ -41,15 +43,17 @@ export function GroupView({
   nowIso,
   memberFilterId = null,
   initialView,
+  initialTaskId = null,
 }: GroupViewProps) {
   const now = useNow(nowIso);
-  const { tasks, setStatus, applyEdit, addTask, unassignMember } = useGroupTasks(initialTasks);
+  const { tasks, setStatus, applyEdit, addTask, unassignMember, removeTask } = useGroupTasks(initialTasks);
   const isAdmin = currentUserId === group.ownerId;
   const canEdit = isAdmin;
+  const canAdd = isAdmin || Boolean(group.membersCanAddTasks);
   const canMoveTask = (task: Task) => isAdmin || task.assigneeId === currentUserId;
 
   const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+  const [openTaskId, setOpenTaskId] = useState<string | null>(initialTaskId);
   const openTask = tasks.find((t) => t.id === openTaskId) ?? null;
   const [view, setView] = useState<GroupViewKey>(initialView ?? "board");
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -79,7 +83,7 @@ export function GroupView({
       <GroupHeader
         groupId={group.id}
         name={group.name}
-        isAdmin={isAdmin}
+        canAdd={canAdd}
         onInvite={() => setInviteOpen(true)}
         onNewTask={() => openNewTask()}
       />
@@ -119,7 +123,7 @@ export function GroupView({
             showCompleted={showDone}
             onAdd={openNewTask}
             onMove={setStatus}
-            canAdd={isAdmin}
+            canAdd={canAdd}
             canMoveTask={canMoveTask}
             canEdit={canEdit}
             onEdit={setEditingTask}
@@ -134,7 +138,7 @@ export function GroupView({
             showCompleted={showDone}
             onSetStatus={setStatus}
             onNewTask={() => openNewTask()}
-            canAdd={isAdmin}
+            canAdd={canAdd}
             canMoveTask={canMoveTask}
             canEdit={canEdit}
             onEdit={setEditingTask}
@@ -145,6 +149,7 @@ export function GroupView({
           <TeamView
             groupId={group.id}
             ownerId={group.ownerId}
+            membersCanAddTasks={Boolean(group.membersCanAddTasks)}
             currentUserId={currentUserId}
             members={members}
             tasks={tasks}
@@ -159,8 +164,16 @@ export function GroupView({
         members={members}
         currentUserId={currentUserId}
         isAdmin={isAdmin}
+        canDelete={
+          openTask !== null &&
+          (isAdmin || (openTask.createdBy === currentUserId && openTask.assigneeId === currentUserId && !openTask.completed))
+        }
         onClose={() => setOpenTaskId(null)}
         onChanged={applyEdit}
+        onDeleted={(id) => {
+          removeTask(id);
+          setOpenTaskId(null);
+        }}
       />
       <NewTaskDialog
         open={newTask.open}
@@ -169,6 +182,7 @@ export function GroupView({
         status={newTask.status}
         members={members}
         currentUserId={currentUserId}
+        assigneeLocked={!isAdmin}
         onCreated={addTask}
       />
       {canEdit && (

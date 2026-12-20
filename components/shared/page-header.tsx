@@ -1,3 +1,4 @@
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
 interface PageHeaderProps {
@@ -12,7 +13,10 @@ export function PageHeader({ title, children }: PageHeaderProps) {
         <SidebarTrigger className="-ml-1 lg:hidden" />
         <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">{title}</h1>
       </div>
-      {children}
+      <div className="flex shrink-0 items-center gap-1.5">
+        {children}
+        <NotificationBell />
+      </div>
     </header>
   );
 }

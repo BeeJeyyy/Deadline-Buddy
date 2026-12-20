@@ -26,6 +26,7 @@ interface NewTaskDialogProps {
   status: TaskStatus;
   members: User[];
   currentUserId: string;
+  assigneeLocked?: boolean;
   onCreated: (task: Task) => void;
 }
 
@@ -36,6 +37,7 @@ export function NewTaskDialog({
   status,
   members,
   currentUserId,
+  assigneeLocked = false,
   onCreated,
 }: NewTaskDialogProps) {
   const [title, setTitle] = useState("");
@@ -68,7 +70,7 @@ export function NewTaskDialog({
         title,
         status,
         priority,
-        assigneeId: assigneeId || null,
+        assigneeId: assigneeLocked ? currentUserId : assigneeId || null,
         dueDate: dueDate || null,
       });
       if (!result.ok) {
@@ -87,7 +89,9 @@ export function NewTaskDialog({
         <form onSubmit={handleSubmit} className="space-y-5">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold">New task</DialogTitle>
-            <DialogDescription>Adding to “{getStatusLabel(status)}”.</DialogDescription>
+            <DialogDescription>
+              Adding to “{getStatusLabel(status)}”.{assigneeLocked ? " It will be assigned to you." : ""}
+            </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-2">
@@ -115,15 +119,21 @@ export function NewTaskDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="task-assignee">Assignee</Label>
-              <NativeSelect id="task-assignee" value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}>
-                <option value="">Unassigned</option>
-                {members.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.name}
-                    {member.id === currentUserId ? " (you)" : ""}
-                  </option>
-                ))}
-              </NativeSelect>
+              {assigneeLocked ? (
+                <p id="task-assignee" className="flex h-8 items-center rounded-lg border bg-muted/40 px-2.5 text-sm text-muted-foreground">
+                  You
+                </p>
+              ) : (
+                <NativeSelect id="task-assignee" value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)}>
+                  <option value="">Unassigned</option>
+                  {members.map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.name}
+                      {member.id === currentUserId ? " (you)" : ""}
+                    </option>
+                  ))}
+                </NativeSelect>
+              )}
             </div>
 
             <div className="space-y-2">

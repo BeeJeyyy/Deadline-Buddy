@@ -31,8 +31,10 @@ export function useGroupTasks(initialTasks: Task[]) {
 
   const addTask = (task: Task) => setTasks((prev) => [...prev, task]);
 
+  const removeTask = (id: string) => setTasks((prev) => prev.filter((t) => t.id !== id));
+
   const unassignMember = (userId: string) =>
     setTasks((prev) => prev.map((t) => (t.assigneeId === userId ? { ...t, assigneeId: null } : t)));
 
-  return { tasks, setStatus, applyEdit, addTask, unassignMember };
+  return { tasks, setStatus, applyEdit, addTask, unassignMember, removeTask };
 }

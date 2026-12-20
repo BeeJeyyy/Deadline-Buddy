@@ -8,24 +8,24 @@ export default async function GroupPage({
   searchParams,
 }: {
   params: Promise<{ groupId: string }>;
-  searchParams: Promise<{ member?: string; view?: string }>;
+  searchParams: Promise<{ member?: string; view?: string; task?: string }>;
 }) {
   const { groupId } = await params;
-  const { member, view } = await searchParams;
+  const { member, view, task } = await searchParams;
   const { group, members, tasks, currentUserId, showCompleted } = await getGroupDetail(groupId);
 
   return (
     <GroupView
-      key={group.id} 
+      key={`${group.id}:${task ?? ""}`}
       group={group}
       members={members}
       initialTasks={tasks}
       currentUserId={currentUserId}
       showCompleted={showCompleted}
       nowIso={new Date().toISOString()}
-      
       memberFilterId={member ?? null}
       initialView={VIEWS.find((v) => v === view)}
+      initialTaskId={task ?? null}
     />
   );
 }

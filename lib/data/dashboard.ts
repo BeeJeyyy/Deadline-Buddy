@@ -29,6 +29,7 @@ interface OwnProfileRow extends ProfileRow {
   start_page: string;
   week_starts_on: number;
   show_sidebar_calendar: boolean;
+  notify_activity: boolean;
   notify_due_today: boolean;
   notify_due_tomorrow: boolean;
   notify_overdue: boolean;
@@ -67,7 +68,7 @@ export const getDashboardData = cache(async (): Promise<DashboardData> => {
     supabase
       .from("profiles")
       .select(
-        "id, full_name, email, avatar_url, remind_deadlines, show_completed, start_page, week_starts_on, show_sidebar_calendar, notify_due_today, notify_due_tomorrow, notify_overdue, reminder_hour",
+        "id, full_name, email, avatar_url, remind_deadlines, show_completed, start_page, week_starts_on, show_sidebar_calendar, notify_activity, notify_due_today, notify_due_tomorrow, notify_overdue, reminder_hour",
       )
       .eq("id", authUser.id)
       .single(),
@@ -95,6 +96,7 @@ export const getDashboardData = cache(async (): Promise<DashboardData> => {
     startPage: profile.start_page === "tasks" ? "tasks" : "dashboard",
     weekStartsOn: profile.week_starts_on === 1 ? 1 : 0,
     showSidebarCalendar: profile.show_sidebar_calendar,
+    notifyActivity: profile.notify_activity,
     notifyDueToday: profile.notify_due_today,
     notifyDueTomorrow: profile.notify_due_tomorrow,
     notifyOverdue: profile.notify_overdue,

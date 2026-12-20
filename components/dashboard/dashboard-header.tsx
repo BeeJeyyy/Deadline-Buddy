@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -18,10 +19,13 @@ export function DashboardHeader({ greeting, firstName, onNewGroup }: DashboardHe
           {greeting}, {firstName}
         </h1>
       </div>
-      <Button onClick={onNewGroup} className="shrink-0 rounded-lg max-sm:size-10 max-sm:px-0" aria-label="New group">
-        <Plus />
-        <span className="hidden sm:inline">New group</span>
-      </Button>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <NotificationBell />
+        <Button onClick={onNewGroup} className="shrink-0 rounded-lg max-sm:size-10 max-sm:px-0" aria-label="New group">
+          <Plus />
+          <span className="hidden sm:inline">New group</span>
+        </Button>
+      </div>
     </header>
   );
 }

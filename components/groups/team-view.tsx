@@ -6,17 +6,23 @@ import { toast } from "sonner";
 
 import { deleteGroup, removeMember } from "@/app/dashboard/groups/actions";
 import { leaveGroup } from "@/app/dashboard/groups/leave-actions";
+import { setMembersCanAddTasks } from "@/app/dashboard/groups/group-settings-actions";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { getMemberProgress } from "@/lib/group";
 import type { Task, User } from "@/types";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { MemberCard } from "./member-card";
 import { RemindDialog } from "@/components/reviews/remind-dialog";
+import { SettingRow } from "@/components/settings/setting-row";
+import { TransferOwnershipDialog } from "./transfer-ownership-dialog";
 
 interface TeamViewProps {
   groupId: string;
   ownerId: string;
   currentUserId: string;
+  /** The group owner's setting: members may add tasks for themselves. */
+  membersCanAddTasks: boolean;
   members: User[];
   tasks: Task[];
   onInvite: () => void;
@@ -27,6 +33,7 @@ export function TeamView({
   groupId,
   ownerId,
   currentUserId,
+  membersCanAddTasks,
   members,
   tasks,
   onInvite,
@@ -36,6 +43,8 @@ export function TeamView({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [remindMember, setRemindMember] = useState<User | null>(null);
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [allowMembers, setAllowMembers] = useState(membersCanAddTasks);
   const [isPending, startTransition] = useTransition();
 
   const isOwner = currentUserId === ownerId;
@@ -47,6 +56,19 @@ export function TeamView({
       ),
     [members, currentUserId],
   );
+
+  const toggleAllowMembers = (next: boolean) => {
+    setAllowMembers(next);
+    startTransition(async () => {
+      const result = await setMembersCanAddTasks(groupId, next);
+      if (!result.ok) {
+        setAllowMembers(!next);
+        toast.error(result.error);
+        return;
+      }
+      toast.success(next ? "Members can now add their own tasks" : "Only you can add tasks now");
+    });
+  };
 
   const confirmRemove = () => {
     if (!memberToRemove) return;
@@ -122,6 +144,31 @@ export function TeamView({
       </section>
 
       {isOwner && (
+        <section aria-labelledby="settings-heading" className="space-y-1 rounded-xl border p-4">
+          <h2 id="settings-heading" className="pb-1 font-semibold">
+            Group settings
+          </h2>
+          <div className="divide-y">
+            <SettingRow
+              title="Members can add their own tasks"
+              description="Each member can add tasks for themselves (up to 30). You still decide who gets everything else."
+            >
+              <Switch checked={allowMembers} onCheckedChange={toggleAllowMembers} disabled={isPending} aria-label="Members can add their own tasks" />
+            </SettingRow>
+            <SettingRow
+              stackOnMobile
+              title="Transfer ownership"
+              description="Hand this group to another member. You stay in the group as a normal member."
+            >
+              <Button variant="outline" onClick={() => setTransferOpen(true)} className="w-full sm:w-auto">
+                Transfer
+              </Button>
+            </SettingRow>
+          </div>
+        </section>
+      )}
+
+      {isOwner && (
         <section
           aria-labelledby="danger-heading"
           className="flex flex-col gap-3 rounded-xl border border-destructive/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
@@ -162,6 +209,13 @@ export function TeamView({
           </Button>
         </section>
       )}
+
+      <TransferOwnershipDialog
+        open={transferOpen}
+        onOpenChange={setTransferOpen}
+        groupId={groupId}
+        candidates={members.filter((m) => m.id !== currentUserId)}
+      />
 
       <RemindDialog
         key={remindMember?.id ?? "none"}

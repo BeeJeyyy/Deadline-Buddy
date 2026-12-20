@@ -15,6 +15,7 @@ import {
   toggleChecklistItem,
   type DetailsResult,
 } from "@/app/dashboard/groups/task-detail-actions";
+import { deleteTask } from "@/app/dashboard/groups/group-settings-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -33,11 +34,13 @@ interface TaskDetailsSheetProps {
   members: User[];
   currentUserId: string;
   isAdmin: boolean;
+  canDelete: boolean;
   onClose: () => void;
+  onDeleted: (taskId: string) => void;
   onChanged: (taskId: string, changes: Partial<Task>) => void;
 }
 
-export function TaskDetailsSheet({ task, members, currentUserId, isAdmin, onClose, onChanged }: TaskDetailsSheetProps) {
+export function TaskDetailsSheet({ task, members, currentUserId, isAdmin, canDelete, onClose, onDeleted, onChanged }: TaskDetailsSheetProps) {
   const isMobile = useIsMobile();
 
   return (
@@ -53,6 +56,8 @@ export function TaskDetailsSheet({ task, members, currentUserId, isAdmin, onClos
             assigneeName={members.find((m) => m.id === task.assigneeId)?.name ?? null}
             currentUserId={currentUserId}
             isAdmin={isAdmin}
+            canDelete={canDelete}
+            onDeleted={onDeleted}
             onChanged={onChanged}
           />
         )}
@@ -66,12 +71,16 @@ function TaskDetailsPanel({
   assigneeName,
   currentUserId,
   isAdmin,
+  canDelete,
+  onDeleted,
   onChanged,
 }: {
   task: Task;
   assigneeName: string | null;
   currentUserId: string;
   isAdmin: boolean;
+  canDelete: boolean;
+  onDeleted: (taskId: string) => void;
   onChanged: TaskDetailsSheetProps["onChanged"];
 }) {
   const [details, setDetails] = useState<TaskDetails | null>(null);
@@ -111,6 +120,20 @@ function TaskDetailsPanel({
         resolve(true);
       });
     });
+
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const removeTask = () => {
+    setActionError(null);
+    startTransition(async () => {
+      const result = await deleteTask(task.id).catch((): { ok: false; error: string } => ({ ok: false, error: "Couldn’t reach the server. Try again." }));
+      if (!result.ok) {
+        setActionError(result.error);
+        setConfirmingDelete(false);
+        return;
+      }
+      onDeleted(task.id);
+    });
+  };
 
   const canManage = isAdmin || task.assigneeId === currentUserId;
   const when = [task.dueDate ? formatDay(task.dueDate) : null, task.dueTime ? formatDueTime(task.dueTime) : null].filter(Boolean).join(" · ");
@@ -165,6 +188,28 @@ function TaskDetailsPanel({
             <Skeleton className="h-10 w-full rounded-xl" />
             <Skeleton className="h-10 w-full rounded-xl" />
           </div>
+        )}
+
+        {canDelete && (
+          <section className="mt-8 border-t pt-4" aria-label="Delete task">
+            {confirmingDelete ? (
+              <div className="space-y-3">
+                <p className="text-sm">Delete this task for everyone? Its checklist, links and comments go with it. This can’t be undone.</p>
+                <div className="flex gap-2">
+                  <Button type="button" variant="destructive" disabled={busy} onClick={removeTask}>
+                    {busy ? "Deleting…" : "Delete task"}
+                  </Button>
+                  <Button type="button" variant="outline" disabled={busy} onClick={() => setConfirmingDelete(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <Button type="button" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setConfirmingDelete(true)}>
+                <Trash2 /> Delete task
+              </Button>
+            )}
+          </section>
         )}
       </div>
     </>
